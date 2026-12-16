@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sala de Biorreatores (REA) — LIEB/UFSC</title>
+<style>
+:root{--ink:#14202b;--muted:#56636f;--line:#d6dde3;--bg:#f4f6f8;--card:#fff;--acc:#0f6b5c;--acc2:#e6f2ef;--warn:#b45309;--warnbg:#fff4e5;--bad:#b42318;--badbg:#fdecea;--ok:#1d7a3a;--okbg:#e8f5ec}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+header{background:#0d2b33;color:#fff;padding:18px 20px 0}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 12px;color:#b9cdd2;font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;border:0;background:transparent;color:#cfe0e3;padding:10px 14px;font-size:15px;border-radius:8px 8px 0 0;cursor:pointer;min-height:44px}
+nav button[aria-selected="true"]{background:var(--bg);color:var(--ink);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+section[hidden]{display:none}
+h2{font-size:20px;margin:0 0 12px}
+h3{font-size:16px;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#eef2f5;font-weight:600}
+.scroll{overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+figure{margin:0}
+figure img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}
+figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+.banner{background:var(--warnbg);border:1px solid #f3c58b;color:#7a3e05;border-radius:8px;padding:10px 12px;margin-bottom:16px;font-size:14px}
+.muted{color:var(--muted);font-size:14px}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.na{background:#eef2f5;color:var(--muted)}
+form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+label{display:flex;flex-direction:column;font-size:13px;font-weight:600;gap:4px}
+input,select,textarea{font:inherit;font-weight:400;padding:9px 10px;border:1px solid #b8c3cc;border-radius:8px;background:#fff;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+.full{grid-column:1/-1}
+button.btn{font:inherit;font-weight:600;border:0;background:var(--acc);color:#fff;padding:10px 16px;border-radius:8px;cursor:pointer;min-height:44px}
+button.btn.sec{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+button.btn:disabled{opacity:.6;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.eq{border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px}
+.eq h4{margin:0 0 2px;font-size:16px}
+.eq .mod{color:var(--muted);font-size:13px;margin-bottom:8px}
+.eq dl{margin:0;font-size:14px}
+.eq dt{font-weight:600;margin-top:6px}
+.eq dd{margin:0}
+.eq .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.msg{font-size:14px;margin-top:8px}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #333;vertical-align:-2px;margin-right:4px}
+a{color:var(--acc)}
+@media print{header nav,.no-print{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sala de Biorreatores (REA)</h1>
+  <p>Laboratório LIEB · UFSC · 59,15 m²</p>
+  <nav role="tablist" aria-label="Seções do site">
+    <button role="tab" data-tab="sala">Sala e mapa de risco</button>
+    <button role="tab" data-tab="equipamentos">Equipamentos</button>
+    <button role="tab" data-tab="protocolos">Protocolos</button>
+    <button role="tab" data-tab="uso">Registro de uso</button>
+    <button role="tab" data-tab="manutencao">Manutenção</button>
+    <button role="tab" data-tab="ics">ICs</button>
+  </nav>
+</header>
+<main>
+<div id="demo" class="banner" hidden>Modo demonstração: os registros ficam só neste navegador. Para salvar na planilha, preencha <code>API_URL</code> no início do script (veja o LEIAME).</div>
+
+<!-- ============ SALA ============ -->
+<section id="sala" role="tabpanel">
+  <h2>Sala e mapa de risco</h2>
+  <div class="card scroll">
+    <table>
+      <tr><th>Laboratório</th><td>LIEB — UFSC</td></tr>
+      <tr><th>Sala</th><td>Sala de Reatores (REA)</td></tr>
+      <tr><th>Área</th><td>59,15 m²</td></tr>
+      <tr><th>Responsável pela sala</th><td>[NOME]</td></tr>
+      <tr><th>Responsável pelos resíduos</th><td>Gabriel Siqueira Galvão Novo</td></tr>
+      <tr><th>Contato</th><td>[RAMAL / E-MAIL]</td></tr>
+    </table>
+  </div>
+
+  <h3>Mapa de risco</h3>
+  <div class="card">
+    <figure><img src="img/mapa-de-risco.jpg" alt="Mapa de risco da Sala de Reatores com a posição dos equipamentos e os círculos de risco"></figure>
+    <p class="muted" style="margin-top:10px">O tamanho do círculo indica o grau do risco (grande = elevado, médio = médio, pequeno = baixo) e a cor indica o tipo:</p>
+    <div class="legend">
+      <span><span class="dot" style="background:#2E9E44"></span>Físico</span>
+      <span><span class="dot" style="background:#D62828"></span>Químico</span>
+      <span><span class="dot" style="background:#7A4419"></span>Biológico</span>
+      <span><span class="dot" style="background:#F2C200"></span>Ergonômico</span>
+      <span><span class="dot" style="background:#1D4E89"></span>Mecânico / acidentes</span>
+    </div>
+  </div>
+
+  <h3>Fotos por parede</h3>
+  <div class="grid">
+    <figure><img src="img/parede-esquerda.jpg" alt="Parede lateral esquerda" loading="lazy"><figcaption><b>Parede esquerda</b> — mesa, geladeira suja Electrolux DC48, freezer sujo Bosch e cilindros de gás.</figcaption></figure>
+    <figure><img src="img/parede-inferior.jpg" alt="Parede inferior" loading="lazy"><figcaption><b>Parede inferior</b> — capelas químicas, bancada de microscopia, armário Estoque 1 e centrífuga Beckman Coulter.</figcaption></figure>
+    <figure><img src="img/bancada-central.jpg" alt="Bancada central" loading="lazy"><figcaption><b>Bancada central</b> — pias e barriletes nas pontas, bancada de tomadas, espectrofotômetro, centrífuga, agitador, pHmetro, estufa e micro-ondas.</figcaption></figure>
+    <figure><img src="img/parede-direita.jpg" alt="Parede direita" loading="lazy"><figcaption><b>Parede direita</b> — fluxo laminar VECO, geladeiras limpas Consul e Electrolux, armário Estoque 2.</figcaption></figure>
+    <figure><img src="img/parede-fundo.jpg" alt="Parede do fundo" loading="lazy"><figcaption><b>Parede do fundo</b> — reator BR1, biorreatores BR3 e BR4, shakers SK5 e SK6 e autoclave.</figcaption></figure>
+  </div>
+
+  <h3>EPIs</h3>
+  <div class="card scroll">
+    <table>
+      <tr><th>Atividade</th><th>EPIs</th></tr>
+      <tr><td>Qualquer atividade na sala</td><td>Jaleco de manga longa, calça comprida, sapato fechado</td></tr>
+      <tr><td>Manuseio de reagentes e meios</td><td>Luvas nitrílicas e óculos de proteção</td></tr>
+      <tr><td>Autoclave, estufa e micro-ondas</td><td>Luva térmica</td></tr>
+      <tr><td>Trabalho com micro-organismos</td><td>Luvas e fluxo laminar</td></tr>
+      <tr><td>Reagentes voláteis ou corrosivos</td><td>Capela química, luvas e óculos</td></tr>
+    </table>
+  </div>
+
+  <h3>Regras de uso</h3>
+  <div class="card">
+    <ol style="margin:0;padding-left:20px">
+      <li>Não comer, beber, guardar alimentos ou usar cosméticos na sala.</li>
+      <li>Manter cabelos presos e não usar adornos nas mãos.</li>
+      <li>Registrar o uso de reatores, shakers e autoclave na aba <a href="#uso">Registro de uso</a>.</li>
+      <li>Identificar todo frasco com conteúdo, nome e data.</li>
+      <li>Amostras e materiais contaminados só nas geladeiras sujas; reagentes e materiais limpos só nas geladeiras limpas.</li>
+      <li>Descartar resíduos conforme o sistema de descarte do LIEB.</li>
+      <li>Deixar a bancada limpa e os equipamentos desligados ao sair, exceto os que estiverem em processo identificado.</li>
+    </ol>
+  </div>
+
+  <h3>Emergência</h3>
+  <div class="card scroll">
+    <table>
+      <tr><th>Chuveiro e lava-olhos</th><td>[LOCALIZAÇÃO]</td></tr>
+      <tr><th>Extintor</th><td>[LOCALIZAÇÃO]</td></tr>
+      <tr><th>Kit de primeiros socorros</th><td>[LOCALIZAÇÃO]</td></tr>
+      <tr><th>Contatos de emergência</th><td>[TELEFONES]</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ EQUIPAMENTOS ============ -->
+<section id="equipamentos" role="tabpanel" hidden>
+  <h2>Equipamentos</h2>
+  <div class="row no-print">
+    <label style="flex:1;min-width:220px">Buscar<input id="eqBusca" type="search" placeholder="Nome, marca ou local"></label>
+  </div>
+  <div id="eqLista" class="grid"></div>
+</section>
+
+<!-- ============ PROTOCOLOS ============ -->
+<section id="protocolos" role="tabpanel" hidden>
+  <h2>Protocolos</h2>
+  <p class="muted">Procedimentos operacionais padrão (POPs) da sala. Os arquivos ficam na pasta <code>protocolos/</code> do site.</p>
+  <h3>Uso dos equipamentos</h3>
+  <div class="card scroll"><table id="popEquip"></table></div>
+  <h3>Boas práticas</h3>
+  <div class="card scroll"><table id="popBoas"></table></div>
+</section>
+
+<!-- ============ USO ============ -->
+<section id="uso" role="tabpanel" hidden>
+  <h2>Registro de uso</h2>
+  <div class="card">
+    <form id="fUso">
+      <label>Equipamento<select name="equipamento" required></select></label>
+      <label>Data<input type="date" name="data" required></label>
+      <label>Início<input type="time" name="inicio" required></label>
+      <label>Término previsto<input type="time" name="fim"></label>
+      <label>Usuário<input name="usuario" required autocomplete="name"></label>
+      <label>Orientador<input name="orientador"></label>
+      <label class="full">Experimento / condições (temperatura, rpm, volume…)<input name="experimento" required></label>
+      <label class="full">Observações e problemas encontrados<textarea name="observacoes"></textarea></label>
+      <div class="full"><button class="btn" type="submit">Registrar uso</button><div class="msg" aria-live="polite"></div></div>
+    </form>
+  </div>
+  <div class="row no-print">
+    <label>Filtrar por equipamento<select id="usoFiltro"><option value="">Todos</option></select></label>
+    <button class="btn sec" type="button" data-reload="uso">Atualizar</button>
+  </div>
+  <div class="card scroll"><table id="tUso"></table></div>
+</section>
+
+<!-- ============ MANUTENÇÃO ============ -->
+<section id="manutencao" role="tabpanel" hidden>
+  <h2>Manutenção</h2>
+  <h3 style="margin-top:0">Situação dos equipamentos</h3>
+  <div class="card scroll"><table id="tSituacao"></table></div>
+
+  <h3>Registrar manutenção</h3>
+  <div class="card">
+    <form id="fMan">
+      <label>Equipamento<select name="equipamento" required></select></label>
+      <label>Data<input type="date" name="data" required></label>
+      <label>Tipo<select name="tipo" required>
+        <option>Preventiva</option><option>Corretiva</option><option>Calibração</option><option>Limpeza / higienização</option><option>Verificação</option><option>Validação / qualificação</option>
+      </select></label>
+      <label>Situação após o serviço<select name="status" required>
+        <option>Em operação</option><option>Em operação com restrição</option><option>Fora de uso</option><option>Aguardando peça / assistência</option>
+      </select></label>
+      <label>Responsável<input name="responsavel" required></label>
+      <label>Empresa / técnico<input name="empresa"></label>
+      <label>Próxima manutenção<input type="date" name="proxima"></label>
+      <label>Custo (R$)<input name="custo" inputmode="decimal"></label>
+      <label class="full">Descrição do serviço<textarea name="descricao" required></textarea></label>
+      <div class="full"><button class="btn" type="submit">Salvar manutenção</button><div class="msg" aria-live="polite"></div></div>
+    </form>
+  </div>
+
+  <h3>Histórico</h3>
+  <div class="row no-print">
+    <label>Filtrar por equipamento<select id="manFiltro"><option value="">Todos</option></select></label>
+    <button class="btn sec" type="button" data-reload="manutencao">Atualizar</button>
+  </div>
+  <div class="card scroll"><table id="tMan"></table></div>
+</section>
+
+<!-- ============ ICs ============ -->
+<section id="ics" role="tabpanel" hidden>
+  <h2>Alunos de Iniciação Científica</h2>
+  <p id="icAtual" class="muted"></p>
+  <div class="row no-print">
+    <label>Senha do responsável<input id="icPin" type="password" autocomplete="off"></label>
+    <button class="btn sec" type="button" id="icEntrar">Entrar para editar</button>
+    <span id="icPinMsg" class="msg"></span>
+  </div>
+  <div class="card scroll"><table id="tIcs"></table></div>
+
+  <div id="icEdit" hidden>
+    <h3>Cadastrar ou atualizar IC</h3>
+    <div class="card">
+      <form id="fIc">
+        <input type="hidden" name="id">
+        <label>Nome<input name="nome" required></label>
+        <label>Orientador<input name="orientador" required></label>
+        <label class="full">Projeto<input name="projeto" required></label>
+        <label>E-mail<input type="email" name="email"></label>
+        <label>Telefone<input type="tel" name="telefone"></label>
+        <label>Início<input type="date" name="inicio"></label>
+        <label>Fim<input type="date" name="fim"></label>
+        <label class="full">Treinamentos feitos (separe por vírgula)<input name="treinamentos" placeholder="Autoclave, fluxo laminar, biorreatores"></label>
+        <label class="full">Artigo do mês (título ou link)<input name="artigo"></label>
+        <div class="full row" style="margin:0"><button class="btn" type="submit">Salvar IC</button><button class="btn sec" type="reset">Limpar</button><div class="msg" aria-live="polite"></div></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ===================== CONFIGURAÇÃO ===================== */
+// Cole aqui a URL do App da Web do Google Apps Script (termina em /exec).
+// Vazio = modo demonstração (dados só no navegador).
+const API_URL = "";
+// Dias sem atualizar a lista de ICs antes de mostrar o aviso.
+const DIAS_ATUALIZAR_ICS = 90;
+
+/* ===================== DADOS FIXOS ===================== */
+const EQUIP = [
+ {id:"BR1",nome:"Reator BR1",modelo:"New Brunswick Scientific BioFlo 110",local:"Parede do fundo",fin:"Fermentador/biorreator de bancada para cultivos microbianos e de células, com controle de temperatura, agitação, pH e oxigênio dissolvido.",tec:"Sistema modular; cubas de 1,3 a 14 L de volume total.",risco:"Químico e biológico elevados",cuid:"Conferir conexões, mangueiras e pressão antes de iniciar; descartar o caldo como resíduo biológico."},
+ {id:"BR3",nome:"Biorreator BR3",modelo:"New Brunswick BioFlo/CelliGen 115",local:"Parede do fundo",fin:"Fermentação microbiana ou cultivo de células animais em escala de bancada.",tec:"Tela sensível ao toque, bombas, controle de gases, pH/OD e espuma/nível; cubas de 1,3 a 14 L.",risco:"Químico e biológico elevados",cuid:"Mesmos cuidados do BR1; registrar o uso."},
+ {id:"BR4",nome:"Biorreator BR4",modelo:"New Brunswick BioFlo/CelliGen 115",local:"Parede do fundo",fin:"Fermentação microbiana ou cultivo de células animais em escala de bancada.",tec:"Tela sensível ao toque, bombas, controle de gases, pH/OD e espuma/nível; cubas de 1,3 a 14 L.",risco:"Químico e biológico elevados",cuid:"Mesmos cuidados do BR1; registrar o uso."},
+ {id:"SK5",nome:"Shaker SK5",modelo:"Tecnal TE-424",local:"Parede do fundo",fin:"Incubar frascos (erlenmeyers) com agitação orbital e temperatura controlada: pré-inóculos e ensaios em frasco.",tec:"10 a 60 °C (±0,1 °C); 30 a 250 rpm; agitação desliga ao abrir a porta; 750 W, 220 V.",risco:"Químico e mecânico médios",cuid:"Prender frascos nas garras; não abrir com a plataforma em movimento."},
+ {id:"SK6",nome:"Shaker SK6",modelo:"Tecnal TE-424",local:"Parede do fundo",fin:"Incubar frascos (erlenmeyers) com agitação orbital e temperatura controlada: pré-inóculos e ensaios em frasco.",tec:"10 a 60 °C (±0,1 °C); 30 a 250 rpm; agitação desliga ao abrir a porta; 750 W, 220 V.",risco:"Químico e mecânico médios",cuid:"Prender frascos nas garras; não abrir com a plataforma em movimento."},
+ {id:"AUT",nome:"Autoclave",modelo:"Solid Steel SSAe 22 L",local:"Parede do fundo",fin:"Esterilizar meios, vidraria e resíduos biológicos com vapor sob pressão.",tec:"Câmara de 22 L; 220 V; 1.000 W.",risco:"Físico médio (calor e pressão)",cuid:"Abrir só com a pressão zerada; usar luva térmica; não autoclavar frascos fechados."},
+ {id:"FLX",nome:"Fluxo laminar",modelo:"VECO CFLV09",local:"Parede direita",fin:"Manipular culturas em ambiente estéril: inocular, repicar, preparar amostras.",tec:"",risco:"Químico, biológico e ergonômico médios",cuid:"Ligar 15 min antes; limpar com álcool 70% antes e depois; não usar a lâmpada UV com pessoas na sala."},
+ {id:"CFP",nome:"Centrífuga de piso",modelo:"Beckman Coulter [MODELO]",local:"Parede inferior",fin:"Centrifugar volumes maiores (tubos Falcon e frascos) para colher células.",tec:"[ROTOR / VELOCIDADE MÁXIMA]",risco:"Mecânico elevado",cuid:"Balancear tubos; conferir rotor e tampa; não abrir antes da parada total."},
+ {id:"CFB",nome:"Centrífuga de bancada",modelo:"Hsiangtai MCD-2000",local:"Bancada central",fin:"Centrifugar microtubos (tipo Eppendorf) para separar células e sobrenadante.",tec:"220 V.",risco:"Físico, químico e mecânico médios",cuid:"Balancear tubos; não abrir antes da parada total."},
+ {id:"ESP",nome:"Espectrofotômetro",modelo:"Tecnal / Metash UV-5000",local:"Bancada central",fin:"Medir absorbância: crescimento celular (DO600) e dosagens colorimétricas.",tec:"Faixa de comprimento de onda: [CONFERIR NA ETIQUETA].",risco:"Físico e químico baixos",cuid:"Ligar 15 min antes; limpar as cubetas após o uso."},
+ {id:"AGT",nome:"Agitador magnético com aquecimento",modelo:"RC Labor AGT ANA AQ",local:"Bancada central",fin:"Dissolver e homogeneizar soluções e meios, com aquecimento.",tec:"",risco:"Físico e químico baixos",cuid:"Não deixar o aquecimento ligado sem supervisão."},
+ {id:"MPP",nome:"Micropipetas",modelo:"[MARCA]",local:"Bancada central",fin:"Medir e transferir volumes pequenos com precisão.",tec:"7 volumes: 10 mL, 5 mL, 1.000 µL, 200 µL, 100 µL, 20 µL e 10 µL.",risco:"Ergonômico e biológico baixos",cuid:"Usar a ponteira certa; não virar a pipeta com líquido na ponteira."},
+ {id:"BAR",nome:"Barriletes 20 L (2)",modelo:"Outletlab",local:"Bancada central, junto às pias",fin:"Reservatório de água com torneira.",tec:"20 L cada.",risco:"Ergonômico baixo",cuid:"Não carregar cheio sozinho."},
+ {id:"EST",nome:"Estufa",modelo:"Fanem Orion 502A",local:"Bancada central",fin:"Incubar placas e culturas em temperatura constante (estufa de cultura).",tec:"",risco:"Físico médio (calor)",cuid:"Usar luva térmica; não colocar inflamáveis."},
+ {id:"MIC",nome:"Micro-ondas",modelo:"Midea MXSA35P2",local:"Bancada central",fin:"Fundir ágar e aquecer meios e soluções.",tec:"",risco:"Físico e químico médios",cuid:"Não aquecer frascos fechados nem metal; usar luva térmica."},
+ {id:"BAL",nome:"Balança eletrônica",modelo:"Bioscale [MODELO]",local:"[LOCAL]",fin:"Pesar reagentes e componentes de meio.",tec:"",risco:"[RISCOS]",cuid:"Tarar antes de pesar; limpar o prato após o uso."},
+ {id:"PH",nome:"pHmetro",modelo:"Kasvi [MODELO]",local:"Bancada central",fin:"Medir e ajustar o pH de meios e soluções.",tec:"Mostra pH e temperatura.",risco:"Químico médio",cuid:"Calibrar antes do uso; guardar o eletrodo na solução de armazenamento."},
+ {id:"BOM",nome:"Bomba peristáltica",modelo:"Watson-Marlow 323",local:"[LOCAL]",fin:"Transferir ou dosar líquidos por mangueira, sem contato com o fluido (alimentação, ácido e base).",tec:"3 a 400 rpm; até 2.000 mL/min, conforme cabeçote e mangueira.",risco:"[RISCOS]",cuid:"Conferir mangueira e sentido de rotação antes de ligar; não abrir o cabeçote em movimento."},
+ {id:"MCS",nome:"Microscópio",modelo:"Bioval binocular",local:"Parede inferior",fin:"Observar células: morfologia, contaminação e contagem.",tec:"",risco:"Ergonômico e biológico médios",cuid:"Limpar a objetiva de imersão; cobrir ao terminar."},
+ {id:"CP1",nome:"Capela química 1",modelo:"",local:"Parede inferior",fin:"Guardar os dessecadores e manipular reagentes voláteis.",tec:"Dessecador grande [VOLUME] e pequeno [VOLUME].",risco:"Químico e biológico elevados",cuid:"Trabalhar com o vidro abaixado; manter o exaustor ligado."},
+ {id:"CP2",nome:"Capela de reagentes (suja)",modelo:"",local:"Parede inferior",fin:"Manipular reagentes e materiais contaminados.",tec:"",risco:"Químico e biológico elevados",cuid:"Trabalhar com o vidro abaixado; manter o exaustor ligado."},
+ {id:"GSJ",nome:"Geladeira suja",modelo:"Electrolux Air Flow System DC48",local:"Parede esquerda",fin:"Guardar amostras e materiais contaminados.",tec:"",risco:"Químico e físico médios",cuid:"Só material identificado; fechar bem a porta."},
+ {id:"FSJ",nome:"Freezer sujo",modelo:"Bosch",local:"Parede esquerda",fin:"Congelar amostras.",tec:"−24 °C.",risco:"Químico e físico médios",cuid:"Só amostras identificadas; fechar bem a porta."},
+ {id:"GLC",nome:"Geladeira limpa (menor)",modelo:"Consul",local:"Parede direita",fin:"Guardar reagentes, meios e materiais limpos.",tec:"Freezer −20 °C e refrigerador +4 °C.",risco:"Físico médio",cuid:"Só reagentes e materiais limpos, identificados."},
+ {id:"GLE",nome:"Geladeira limpa (maior)",modelo:"Electrolux",local:"Parede direita",fin:"Guardar reagentes, meios e materiais limpos.",tec:"Freezer −20 °C e refrigerador +4 °C.",risco:"Físico médio",cuid:"Só reagentes e materiais limpos, identificados."},
+ {id:"GAS",nome:"Cilindros de gás (3)",modelo:"[GASES]",local:"Parede esquerda, canto",fin:"Fornecer gases aos biorreatores.",tec:"",risco:"Físico, químico e mecânico elevados",cuid:"Manter acorrentados; fechar a válvula após o uso."}
+];
+
+// Protocolos: quando houver o arquivo, coloque-o em protocolos/ e preencha "arquivo".
+const POPS = [
+ {cat:"equip",codigo:"",titulo:"Uso dos biorreatores BR1, BR3 e BR4",arquivo:""},
+ {cat:"equip",codigo:"",titulo:"Uso dos shakers SK5 e SK6",arquivo:""},
+ {cat:"equip",codigo:"",titulo:"Uso da autoclave",arquivo:""},
+ {cat:"equip",codigo:"",titulo:"Uso do fluxo laminar",arquivo:""},
+ {cat:"equip",codigo:"",titulo:"Uso das centrífugas",arquivo:""},
+ {cat:"equip",codigo:"",titulo:"Uso do espectrofotômetro",arquivo:""},
+ {cat:"equip",codigo:"",titulo:"Calibração e uso do pHmetro",arquivo:""},
+ {cat:"boas",codigo:"",titulo:"Lavagem e esterilização de vidrarias",arquivo:""},
+ {cat:"boas",codigo:"",titulo:"Descarte de resíduos",arquivo:""},
+ {cat:"boas",codigo:"",titulo:"Boas práticas de laboratório na sala",arquivo:""}
+];
+
+/* ===================== UTILIDADES ===================== */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nomeEq = id => (EQUIP.find(e => e.id === id) || {nome:id}).nome;
+const hoje = () => new Date().toISOString().slice(0,10);
+function fmtData(s){ if(!s) return ""; const d = String(s).slice(0,10).split("-"); return d.length===3 ? `${d[2]}/${d[1]}/${d[0]}` : esc(s); }
+function linkSeguro(t){ const s = String(t||""); return /^https:\/\//i.test(s) ? `<a href="${esc(s)}" target="_blank" rel="noopener">abrir</a>` : esc(s); }
+function msg(form, texto, ok){ const m = $(".msg", form); m.textContent = texto; m.className = "msg " + (ok ? "ok" : "err"); }
+
+/* ===================== ARMAZENAMENTO ===================== */
+const DEMO = !API_URL;
+if (DEMO) $("#demo").hidden = false;
+const store = {
+  async list(tipo, pin=""){
+    if (DEMO){ const all = JSON.parse(localStorage.getItem("rea_"+tipo) || "[]"); return tipo==="ics" && !pinOk ? all.map(({email,telefone,...r})=>r) : all; }
+    const r = await fetch(`${API_URL}?action=list&tipo=${encodeURIComponent(tipo)}&pin=${encodeURIComponent(pin)}`);
+    const j = await r.json(); if (!j.ok) throw new Error(j.erro || "Erro ao ler"); return j.dados;
+  },
+  async send(body){
+    if (DEMO){
+      const k = "rea_"+body.tipo, all = JSON.parse(localStorage.getItem(k) || "[]");
+      if (body.action === "add"){ all.push({...body.dados, id: body.dados.id || crypto.randomUUID(), criadoEm: new Date().toISOString()}); }
+      if (body.action === "update"){ const i = all.findIndex(x => x.id === body.dados.id); if (i>=0) all[i] = {...all[i], ...body.dados, atualizadoEm:new Date().toISOString()}; }
+      if (body.action === "delete"){ const i = all.findIndex(x => x.id === body.id); if (i>=0) all.splice(i,1); }
+      localStorage.setItem(k, JSON.stringify(all)); return {ok:true};
+    }
+    const r = await fetch(API_URL, {method:"POST", body: JSON.stringify(body)});
+    const j = await r.json(); if (!j.ok) throw new Error(j.erro || "Erro ao salvar"); return j;
+  },
+  async checkPin(pin){
+    if (DEMO) return pin === "1234";
+    const r = await fetch(`${API_URL}?action=pin&pin=${encodeURIComponent(pin)}`); const j = await r.json(); return !!j.ok;
+  }
+};
+
+/* ===================== ABAS ===================== */
+const loaded = {};
+function abrir(tab){
+  if (!document.getElementById(tab)) tab = "sala";
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  document.querySelectorAll("main section").forEach(s => s.hidden = s.id !== tab);
+  if (!loaded[tab]) { loaded[tab] = true; ({uso:carregarUso, manutencao:carregarMan, ics:carregarIcs})[tab]?.(); }
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => { location.hash = b.dataset.tab; }));
+window.addEventListener("hashchange", () => abrir(location.hash.slice(1)));
+
+/* ===================== EQUIPAMENTOS ===================== */
+function renderEquip(){
+  const q = $("#eqBusca").value.trim().toLowerCase();
+  const lista = EQUIP.filter(e => !q || [e.nome,e.modelo,e.local,e.fin].join(" ").toLowerCase().includes(q));
+  $("#eqLista").innerHTML = lista.map(e => `
+    <article class="eq">
+      <h4>${esc(e.nome)}</h4>
+      <div class="mod">${esc(e.modelo)}${e.modelo && e.local ? " · " : ""}${esc(e.local)}</div>
+      <dl>
+        <dt>Para que serve</dt><dd>${esc(e.fin)}</dd>
+        ${e.tec ? `<dt>Informações técnicas</dt><dd>${esc(e.tec)}</dd>` : ""}
+        <dt>Riscos</dt><dd>${esc(e.risco)}</dd>
+        <dt>Cuidados</dt><dd>${esc(e.cuid)}</dd>
+      </dl>
+      <div class="acts no-print">
+        <button class="btn sec" type="button" data-ir="uso" data-eq="${esc(e.id)}">Registrar uso</button>
+        <button class="btn sec" type="button" data-ir="manutencao" data-eq="${esc(e.id)}">Manutenção</button>
+      </div>
+    </article>`).join("") || `<p class="muted">Nenhum equipamento encontrado.</p>`;
+}
+$("#eqBusca").addEventListener("input", renderEquip);
+$("#eqLista").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-ir]"); if (!b) return;
+  const f = b.dataset.ir === "uso" ? $("#fUso") : $("#fMan");
+  f.equipamento.value = b.dataset.eq;
+  if (b.dataset.ir === "uso") $("#usoFiltro").value = b.dataset.eq; else $("#manFiltro").value = b.dataset.eq;
+  location.hash = b.dataset.ir; if (loaded[b.dataset.ir]) b.dataset.ir === "uso" ? renderUso() : renderMan();
+});
+function preencherSelects(){
+  const ops = EQUIP.map(e => `<option value="${esc(e.id)}">${esc(e.nome)}</option>`).join("");
+  $("#fUso").equipamento.innerHTML = ops; $("#fMan").equipamento.innerHTML = ops;
+  $("#usoFiltro").insertAdjacentHTML("beforeend", ops); $("#manFiltro").insertAdjacentHTML("beforeend", ops);
+  $("#fUso").data.value = hoje(); $("#fMan").data.value = hoje();
+}
+
+/* ===================== PROTOCOLOS ===================== */
+function renderPops(){
+  const linha = p => `<tr><td>${esc(p.codigo || "—")}</td><td>${esc(p.titulo)}</td><td>${p.arquivo ? `<a href="protocolos/${encodeURI(p.arquivo)}" target="_blank" rel="noopener">Abrir</a>` : `<span class="pill na">Em elaboração</span>`}</td></tr>`;
+  const head = `<tr><th>Código</th><th>Protocolo</th><th>Arquivo</th></tr>`;
+  $("#popEquip").innerHTML = head + POPS.filter(p => p.cat==="equip").map(linha).join("");
+  $("#popBoas").innerHTML = head + POPS.filter(p => p.cat==="boas").map(linha).join("");
+}
+
+/* ===================== USO ===================== */
+let USO = [];
+async function carregarUso(){
+  $("#tUso").innerHTML = `<tr><td class="muted">Carregando…</td></tr>`;
+  try { USO = await store.list("uso"); renderUso(); }
+  catch(e){ $("#tUso").innerHTML = `<tr><td class="msg err">Não foi possível carregar: ${esc(e.message)}</td></tr>`; }
+}
+function renderUso(){
+  const f = $("#usoFiltro").value;
+  const rows = USO.filter(r => !f || r.equipamento === f).sort((a,b) => (b.data+b.inicio).localeCompare(a.data+a.inicio)).slice(0,200);
+  $("#tUso").innerHTML = `<tr><th>Data</th><th>Horário</th><th>Equipamento</th><th>Usuário</th><th>Experimento</th><th>Observações</th></tr>` +
+    (rows.map(r => `<tr><td>${fmtData(r.data)}</td><td>${esc(r.inicio)}${r.fim ? "–"+esc(r.fim) : ""}</td><td>${esc(nomeEq(r.equipamento))}</td><td>${esc(r.usuario)}${r.orientador ? `<br><span class="muted">${esc(r.orientador)}</span>` : ""}</td><td>${esc(r.experimento)}</td><td>${esc(r.observacoes)}</td></tr>`).join("")
+     || `<tr><td colspan="6" class="muted">Nenhum registro.</td></tr>`);
+}
+$("#usoFiltro").addEventListener("change", renderUso);
+$("#fUso").addEventListener("submit", async ev => {
+  ev.preventDefault(); const f = ev.target, b = $("button[type=submit]", f); b.disabled = true;
+  const dados = Object.fromEntries(new FormData(f));
+  try { await store.send({action:"add", tipo:"uso", dados}); msg(f, "Uso registrado.", true);
+        f.experimento.value = ""; f.observacoes.value = ""; f.fim.value = ""; await carregarUso(); }
+  catch(e){ msg(f, "Erro: " + e.message, false); }
+  b.disabled = false;
+});
+
+/* ===================== MANUTENÇÃO ===================== */
+let MAN = [];
+async function carregarMan(){
+  $("#tMan").innerHTML = `<tr><td class="muted">Carregando…</td></tr>`;
+  try { MAN = await store.list("manutencao"); renderMan(); }
+  catch(e){ $("#tMan").innerHTML = `<tr><td class="msg err">Não foi possível carregar: ${esc(e.message)}</td></tr>`; }
+}
+function situacao(eqId){
+  const rs = MAN.filter(r => r.equipamento === eqId).sort((a,b) => String(b.data).localeCompare(String(a.data)));
+  const ult = rs[0];
+  const prox = rs.map(r => r.proxima).filter(Boolean).sort().pop();
+  let pill = `<span class="pill na">Sem registro</span>`;
+  if (ult){
+    if (/Fora de uso|Aguardando/.test(ult.status)) pill = `<span class="pill bad">${esc(ult.status)}</span>`;
+    else if (prox && prox < hoje()) pill = `<span class="pill bad">Manutenção vencida</span>`;
+    else if (prox && (new Date(prox) - new Date()) / 864e5 <= 30) pill = `<span class="pill warn">Vence em até 30 dias</span>`;
+    else pill = `<span class="pill ok">${esc(ult.status || "Em operação")}</span>`;
+  }
+  return {ult, prox, pill};
+}
+function renderMan(){
+  $("#tSituacao").innerHTML = `<tr><th>Equipamento</th><th>Última manutenção</th><th>Próxima</th><th>Situação</th></tr>` +
+    EQUIP.map(e => { const s = situacao(e.id); return `<tr><td>${esc(e.nome)}</td><td>${s.ult ? fmtData(s.ult.data)+" · "+esc(s.ult.tipo) : "—"}</td><td>${s.prox ? fmtData(s.prox) : "—"}</td><td>${s.pill}</td></tr>`; }).join("");
+  const f = $("#manFiltro").value;
+  const rows = MAN.filter(r => !f || r.equipamento === f).sort((a,b) => String(b.data).localeCompare(String(a.data)));
+  $("#tMan").innerHTML = `<tr><th>Data</th><th>Equipamento</th><th>Tipo</th><th>Descrição</th><th>Responsável</th><th>Situação</th><th>Próxima</th></tr>` +
+    (rows.map(r => `<tr><td>${fmtData(r.data)}</td><td>${esc(nomeEq(r.equipamento))}</td><td>${esc(r.tipo)}</td><td>${esc(r.descricao)}${r.custo ? `<br><span class="muted">R$ ${esc(r.custo)}</span>` : ""}</td><td>${esc(r.responsavel)}${r.empresa ? `<br><span class="muted">${esc(r.empresa)}</span>` : ""}</td><td>${esc(r.status)}</td><td>${fmtData(r.proxima)}</td></tr>`).join("")
+     || `<tr><td colspan="7" class="muted">Nenhum registro.</td></tr>`);
+}
+$("#manFiltro").addEventListener("change", renderMan);
+$("#fMan").addEventListener("submit", async ev => {
+  ev.preventDefault(); const f = ev.target, b = $("button[type=submit]", f); b.disabled = true;
+  const dados = Object.fromEntries(new FormData(f));
+  try { await store.send({action:"add", tipo:"manutencao", dados}); msg(f, "Manutenção salva.", true);
+        f.descricao.value = ""; f.custo.value = ""; f.empresa.value = ""; f.proxima.value = ""; await carregarMan(); }
+  catch(e){ msg(f, "Erro: " + e.message, false); }
+  b.disabled = false;
+});
+
+/* ===================== ICs ===================== */
+let ICS = [], pinOk = false, PIN = "";
+async function carregarIcs(){
+  $("#tIcs").innerHTML = `<tr><td class="muted">Carregando…</td></tr>`;
+  try { ICS = await store.list("ics", pinOk ? PIN : ""); renderIcs(); }
+  catch(e){ $("#tIcs").innerHTML = `<tr><td class="msg err">Não foi possível carregar: ${esc(e.message)}</td></tr>`; }
+}
+function renderIcs(){
+  const datas = ICS.map(r => r.atualizadoEm || r.criadoEm).filter(Boolean).sort();
+  const ultima = datas.pop();
+  const p = $("#icAtual");
+  if (ultima){
+    const dias = Math.floor((new Date() - new Date(ultima)) / 864e5);
+    p.innerHTML = `Lista atualizada em ${fmtData(ultima)}.` + (dias > DIAS_ATUALIZAR_ICS ? ` <span class="pill warn">Atualização pendente (${dias} dias)</span>` : "");
+  } else p.textContent = "Nenhum IC cadastrado ainda.";
+  const ativos = ICS.slice().sort((a,b) => String(a.nome).localeCompare(String(b.nome), "pt-BR"));
+  const contato = pinOk ? `<th>Contato</th>` : "";
+  $("#tIcs").innerHTML = `<tr><th>Nome</th><th>Orientador</th><th>Projeto</th>${contato}<th>Período</th><th>Treinamentos</th><th>Artigo do mês</th>${pinOk ? "<th></th>" : ""}</tr>` +
+    (ativos.map(r => {
+      const encerrado = r.fim && r.fim < hoje();
+      return `<tr><td>${esc(r.nome)}${encerrado ? ` <span class="pill na">Encerrado</span>` : ""}</td><td>${esc(r.orientador)}</td><td>${esc(r.projeto)}</td>` +
+        (pinOk ? `<td>${esc(r.email)}${r.telefone ? "<br>"+esc(r.telefone) : ""}</td>` : "") +
+        `<td>${fmtData(r.inicio)}${r.fim ? " a "+fmtData(r.fim) : ""}</td><td>${esc(r.treinamentos)}</td><td>${linkSeguro(r.artigo)}</td>` +
+        (pinOk ? `<td style="white-space:nowrap"><button class="btn sec" type="button" data-edit="${esc(r.id)}">Editar</button> <button class="btn sec" type="button" data-del="${esc(r.id)}">Excluir</button></td>` : "") + `</tr>`;
+    }).join("") || `<tr><td colspan="8" class="muted">Nenhum IC cadastrado.</td></tr>`);
+}
+$("#icEntrar").addEventListener("click", async () => {
+  const pin = $("#icPin").value, m = $("#icPinMsg");
+  m.textContent = "Verificando…"; m.className = "msg";
+  try {
+    if (await store.checkPin(pin)){ pinOk = true; PIN = pin; m.textContent = "Edição liberada."; m.className = "msg ok"; $("#icEdit").hidden = false; await carregarIcs(); }
+    else { m.textContent = "Senha incorreta."; m.className = "msg err"; }
+  } catch(e){ m.textContent = "Erro: " + e.message; m.className = "msg err"; }
+});
+$("#tIcs").addEventListener("click", async ev => {
+  const ed = ev.target.closest("[data-edit]"), del = ev.target.closest("[data-del]");
+  if (ed){ const r = ICS.find(x => x.id === ed.dataset.edit); const f = $("#fIc");
+    ["id","nome","orientador","projeto","email","telefone","inicio","fim","treinamentos","artigo"].forEach(k => f[k].value = r[k] ? String(r[k]).slice(0, k==="inicio"||k==="fim" ? 10 : undefined) : "");
+    f.scrollIntoView({behavior:"smooth"}); }
+  if (del){ const r = ICS.find(x => x.id === del.dataset.del);
+    if (!confirm(`Excluir ${r.nome} da lista? Isso não pode ser desfeito.`)) return;
+    try { await store.send({action:"delete", tipo:"ics", id:r.id, pin:PIN}); await carregarIcs(); } catch(e){ alert("Erro: " + e.message); } }
+});
+$("#fIc").addEventListener("submit", async ev => {
+  ev.preventDefault(); const f = ev.target, b = $("button[type=submit]", f); b.disabled = true;
+  const dados = Object.fromEntries(new FormData(f));
+  try { await store.send({action: dados.id ? "update" : "add", tipo:"ics", dados, pin:PIN});
+        msg(f, "IC salvo.", true); f.reset(); f.id.value = ""; await carregarIcs(); }
+  catch(e){ msg(f, "Erro: " + e.message, false); }
+  b.disabled = false;
+});
+$("#fIc").addEventListener("reset", () => setTimeout(() => { $("#fIc").id.value = ""; }));
+
+document.querySelectorAll("[data-reload]").forEach(b => b.addEventListener("click", () => b.dataset.reload === "uso" ? carregarUso() : carregarMan()));
+
+/* ===================== INÍCIO ===================== */
+preencherSelects(); renderEquip(); renderPops();
+abrir(location.hash.slice(1) || "sala");
+</script>
+</body>
+</html>
