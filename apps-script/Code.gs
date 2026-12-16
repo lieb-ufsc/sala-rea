@@ -6,6 +6,7 @@
  *   uso         — registro de uso dos equipamentos
  *   manutencao  — cadastro de manutenção
  *   ics         — lista de alunos de IC
+ *   gavetas     — conteúdo de cada compartimento das geladeiras
  *
  * A senha do responsável fica em Propriedades do script: ADMIN_PIN.
  */
@@ -13,8 +14,11 @@
 const COLUNAS = {
   uso: ["id","criadoEm","equipamento","data","inicio","fim","usuario","orientador","experimento","observacoes"],
   manutencao: ["id","criadoEm","equipamento","data","tipo","status","responsavel","empresa","proxima","custo","descricao"],
-  ics: ["id","criadoEm","atualizadoEm","nome","orientador","projeto","email","telefone","inicio","fim","treinamentos","artigo"]
+  ics: ["id","criadoEm","atualizadoEm","nome","orientador","projeto","email","telefone","inicio","fim","treinamentos","artigo"],
+  gavetas: ["id","criadoEm","atualizadoEm","geladeira","compartimento","conteudo"]
 };
+// Abas em que adicionar, editar e excluir exigem a senha do responsável.
+const PROTEGIDAS = ["ics","gavetas"];
 const PRIVADOS_ICS = ["email","telefone"];
 
 /** Rode uma vez pelo editor: cria as abas com os cabeçalhos. */
@@ -54,9 +58,10 @@ function doPost(e) {
     const tipo = validarTipo(body.tipo);
 
     // Uso e manutenção: qualquer pessoa com o link pode ADICIONAR.
-    // ICs: adicionar, editar e excluir exigem a senha do responsável.
-    if (tipo === "ics" && !pinValido(body.pin)) return resposta({ ok: false, erro: "Senha incorreta" });
-    if (tipo !== "ics" && body.action !== "add") return resposta({ ok: false, erro: "Só é permitido adicionar registros" });
+    // ICs e geladeiras: qualquer alteração exige a senha do responsável.
+    const protegida = PROTEGIDAS.indexOf(tipo) >= 0;
+    if (protegida && !pinValido(body.pin)) return resposta({ ok: false, erro: "Senha incorreta" });
+    if (!protegida && body.action !== "add") return resposta({ ok: false, erro: "Só é permitido adicionar registros" });
 
     const sh = aba(tipo);
     const cols = COLUNAS[tipo];
@@ -66,9 +71,25 @@ function doPost(e) {
       const d = limpar(body.dados, cols);
       d.id = Utilities.getUuid();
       d.criadoEm = agora;
-      if (tipo === "ics") d.atualizadoEm = agora;
+      if (cols.indexOf("atualizadoEm") >= 0) d.atualizadoEm = agora;
       sh.appendRow(cols.map(c => d[c] ?? ""));
       return resposta({ ok: true, id: d.id });
+    }
+
+    // upsert: atualiza pelo id informado ou cria a linha com esse id (usado nas geladeiras).
+    if (body.action === "upsert") {
+      const d = limpar(body.dados, cols);
+      if (!d.id) return resposta({ ok: false, erro: "Falta o id" });
+      const ln = acharLinha(sh, d.id);
+      if (ln) {
+        const atual = sh.getRange(ln, 1, 1, cols.length).getValues()[0];
+        sh.getRange(ln, 1, 1, cols.length).setValues([cols.map((c, i) =>
+          c === "id" || c === "criadoEm" ? atual[i] : c === "atualizadoEm" ? agora : (d[c] ?? atual[i]))]);
+      } else {
+        d.criadoEm = agora; d.atualizadoEm = agora;
+        sh.appendRow(cols.map(c => d[c] ?? ""));
+      }
+      return resposta({ ok: true });
     }
 
     const linha = acharLinha(sh, body.action === "delete" ? body.id : (body.dados || {}).id);

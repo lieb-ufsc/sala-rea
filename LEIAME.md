@@ -1,16 +1,16 @@
 # Site da Sala de Biorreatores (REA) — LIEB/UFSC
 
-O site tem seis abas: Sala e mapa de risco, Equipamentos, Protocolos, Registro de uso, Manutenção e ICs.
-Os registros de uso, manutenção e ICs ficam numa planilha Google. O site fica no GitHub Pages.
+O site tem sete abas: Sala e mapa de risco, Equipamentos, Geladeiras, Protocolos, Registro de uso, Manutenção e ICs.
+Os registros de uso, manutenção, ICs e o conteúdo das geladeiras ficam numa planilha Google. O site fica no GitHub Pages.
 
-Sem configurar a planilha, o site abre em **modo demonstração**: tudo funciona, mas os registros ficam só no navegador de quem usa. Nesse modo, a senha de edição dos ICs é `1234`.
+Sem configurar a planilha, o site abre em **modo demonstração**: tudo funciona, mas os registros ficam só no navegador de quem usa. Nesse modo, a senha de edição (ICs e geladeiras) é `1234`. Com a planilha ligada, vale a senha definida em `ADMIN_PIN`.
 
 ## Arquivos
 
 | Arquivo | O que é |
 | --- | --- |
 | `index.html` | O site inteiro |
-| `img/` | Mapa de risco e fotos das paredes |
+| `img/` | Mapa de risco; `img/eq/` tem uma foto por equipamento |
 | `protocolos/` | Pasta para os PDFs dos POPs |
 | `apps-script/Code.gs` | Código que liga o site à planilha |
 
@@ -19,10 +19,10 @@ Sem configurar a planilha, o site abre em **modo demonstração**: tudo funciona
 1. Crie uma planilha no Google Drive, por exemplo "REA — Registros".
 2. Na planilha, abra **Extensões › Apps Script**.
 3. Apague o conteúdo do editor e cole todo o `apps-script/Code.gs`. Salve.
-4. Na lista de funções, escolha `criarAbas` e clique em **Executar**. Autorize quando o Google pedir. Isso cria as abas `uso`, `manutencao` e `ics`.
+4. Na lista de funções, escolha `criarAbas` e clique em **Executar**. Autorize quando o Google pedir. Isso cria as abas `uso`, `manutencao`, `ics` e `gavetas`. Se a planilha já existia, rode de novo: as abas que já existem só têm o cabeçalho conferido.
 5. Abra **Configurações do projeto** (engrenagem) › **Propriedades do script** › **Adicionar propriedade**:
    - Propriedade: `ADMIN_PIN`
-   - Valor: a senha que o responsável vai usar para editar a lista de ICs.
+   - Valor: a senha que o responsável vai usar para editar a lista de ICs e o conteúdo das geladeiras.
 6. Clique em **Implantar › Nova implantação** › tipo **App da Web**:
    - Executar como: **Eu**
    - Quem pode acessar: **Qualquer pessoa**
@@ -51,6 +51,8 @@ const API_URL = "https://script.google.com/macros/s/.../exec";
 | Corrigir ou apagar uso e manutenção | Só na planilha, pelo responsável |
 | Ver nome, orientador, projeto, período, treinamentos e artigo dos ICs | Qualquer pessoa com o link |
 | Ver e-mail e telefone dos ICs; cadastrar, editar e excluir ICs | Quem tiver a senha `ADMIN_PIN` |
+| Ver o conteúdo das geladeiras | Qualquer pessoa com o link |
+| Alterar o conteúdo das geladeiras | Quem tiver a senha `ADMIN_PIN` |
 
 O e-mail e o telefone dos ICs só saem da planilha quando a senha está certa.
 
@@ -64,6 +66,24 @@ O e-mail e o telefone dos ICs só saem da planilha quando a senha está certa.
 ```
 
 `cat:"equip"` aparece em "Uso dos equipamentos"; `cat:"boas"` em "Boas práticas".
+
+## Links de agendamento
+
+No `index.html`, na lista `AGENDA`, cole o link da agenda Google de cada equipamento:
+
+```js
+const AGENDA = { BR1:"https://calendar.google.com/...", BR3:"", ... };
+```
+
+Só os equipamentos que estão em `AGENDA` aparecem em "Com agendamento". Enquanto o link estiver vazio, a página mostra "link em breve".
+
+## Geladeiras
+
+A lista `GELADEIRAS` define o nome de cada geladeira e seus compartimentos (`comps`). Mude os compartimentos para os que existem de fato. O conteúdo de cada um é editado no próprio site, com a senha.
+
+## Fotos dos equipamentos
+
+As fotos ficam em `img/eq/`. Para trocar, envie a nova foto com o mesmo nome. Para um equipamento novo, adicione a foto e a linha correspondente em `FOTOS`.
 
 ## Mudar um equipamento
 
