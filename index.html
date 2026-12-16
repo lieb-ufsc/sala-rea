@@ -52,6 +52,12 @@ button.btn:disabled{opacity:.6;cursor:wait}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #333;vertical-align:-2px;margin-right:4px}
 a{color:var(--acc)}
+button.zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+dialog#mapaDlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0d2b33}
+dialog#mapaDlg::backdrop{background:rgba(0,0,0,.7)}
+.dlgbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;color:#cfe0e3;font-size:14px}
+.dlgimg{height:calc(100dvh - 60px);overflow:auto;background:#fff}
+.dlgimg img{display:block;width:max(100%,1400px);height:auto}
 fieldset.trein{border:1px solid #b8c3cc;border-radius:8px;padding:10px 12px;margin:0}
 fieldset.trein legend{font-size:13px;font-weight:600;padding:0 4px}
 #icTrein{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px}
@@ -125,7 +131,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
   </svg>
  </div>
   <nav role="tablist" aria-label="Seções do site">
-    <button role="tab" data-tab="sala">Sala e mapa de risco</button>
+    <button role="tab" data-tab="sala">Início</button>
     <button role="tab" data-tab="equipamentos">Equipamentos</button>
     <button role="tab" data-tab="geladeiras">Geladeiras</button>
     <button role="tab" data-tab="protocolos">Protocolos</button>
@@ -153,7 +159,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
 
   <h3>Mapa de risco</h3>
   <div class="card">
-    <figure><img src="img/mapa-de-risco.jpg" alt="Mapa de risco da Sala de Reatores com a posição dos equipamentos e os círculos de risco"></figure>
+    <figure><button type="button" class="zoom" id="mapaAbrir" aria-label="Ampliar o mapa de risco"><img src="img/mapa-de-risco.jpg" alt="Mapa de risco da Sala de Reatores com a posição dos equipamentos e os círculos de risco"></button>
+      <figcaption>Toque no mapa para ampliar.</figcaption></figure>
     <p class="muted" style="margin-top:10px">O tamanho do círculo indica o grau do risco (grande = elevado, médio = médio, pequeno = baixo) e a cor indica o tipo:</p>
     <div class="legend">
       <span><span class="dot" style="background:#2E9E44"></span>Físico</span>
@@ -192,10 +199,11 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
   <h3>Emergência</h3>
   <div class="card scroll">
     <table>
-      <tr><th>Chuveiro e lava-olhos</th><td>[LOCALIZAÇÃO]</td></tr>
-      <tr><th>Extintor</th><td>[LOCALIZAÇÃO]</td></tr>
+      <tr><th>Chuveiro e lava-olhos</th><td>No corredor, em frente à sala</td></tr>
+      <tr><th>Extintor</th><td>No meio do corredor, ao lado do local de descarte de resíduos</td></tr>
       <tr><th>Kit de primeiros socorros</th><td>[LOCALIZAÇÃO]</td></tr>
-      <tr><th>Contatos de emergência</th><td>[TELEFONES]</td></tr>
+      <tr><th>Bombeiros</th><td><a href="tel:193">193</a></td></tr>
+      <tr><th>SAMU</th><td><a href="tel:192">192</a></td></tr>
     </table>
   </div>
 </section>
@@ -325,6 +333,10 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
 </section>
 </main>
 
+<dialog id="mapaDlg" aria-label="Mapa de risco ampliado">
+  <div class="dlgbar"><span>Mapa de risco — use os dedos ou a rolagem para mover</span><button type="button" class="btn" id="mapaFechar">Fechar</button></div>
+  <div class="dlgimg"><img src="img/mapa-de-risco.jpg" alt="Mapa de risco da Sala de Reatores, ampliado"></div>
+</dialog>
 <script>
 /* ===================== CONFIGURAÇÃO ===================== */
 // Cole aqui a URL do App da Web do Google Apps Script (termina em /exec).
@@ -676,6 +688,11 @@ $("#fIc").addEventListener("submit", async ev => {
 $("#fIc").addEventListener("reset", () => setTimeout(() => { $("#fIc").id.value = ""; }));
 
 document.querySelectorAll("[data-reload]").forEach(b => b.addEventListener("click", () => b.dataset.reload === "uso" ? carregarUso() : carregarMan()));
+
+/* ===================== MAPA AMPLIADO ===================== */
+$("#mapaAbrir").addEventListener("click", () => $("#mapaDlg").showModal());
+$("#mapaFechar").addEventListener("click", () => $("#mapaDlg").close());
+$("#mapaDlg").addEventListener("click", ev => { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });
 
 /* ===================== INÍCIO ===================== */
 preencherSelects(); renderIndice(); renderPops();
