@@ -52,6 +52,18 @@ button.btn:disabled{opacity:.6;cursor:wait}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #333;vertical-align:-2px;margin-right:4px}
 a{color:var(--acc)}
+fieldset.trein{border:1px solid #b8c3cc;border-radius:8px;padding:10px 12px;margin:0}
+fieldset.trein legend{font-size:13px;font-weight:600;padding:0 4px}
+#icTrein{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px}
+label.chk{flex-direction:row;align-items:center;gap:8px;font-weight:400;font-size:14px;min-height:36px}
+label.chk input{min-height:0;width:18px;height:18px}
+.htop{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.htop svg{flex:none;width:250px;height:auto;margin-bottom:-2px}
+@media (max-width:560px){.htop svg{width:150px}}
+@media (prefers-reduced-motion:no-preference){.bolha{animation:sobe 3.2s linear infinite}.bolha:nth-of-type(2){animation-delay:-1s}.bolha:nth-of-type(3){animation-delay:-2s}.bolha:nth-of-type(4){animation-delay:-.5s}.bolha:nth-of-type(5){animation-delay:-1.6s}
+.helice{transform-box:fill-box;transform-origin:center;animation:gira 1.4s linear infinite}}
+@keyframes sobe{from{transform:translateY(0);opacity:.9}to{transform:translateY(-58px);opacity:0}}
+@keyframes gira{from{transform:scaleX(1)}50%{transform:scaleX(-1)}to{transform:scaleX(1)}}
 .eqbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .eqbtns a{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
 .eqbtns a span{font-weight:400;font-size:12px;color:var(--muted)}
@@ -70,8 +82,48 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
 </head>
 <body>
 <header>
+ <div class="htop">
+  <div>
   <h1>Sala de Biorreatores (REA)</h1>
   <p>Laboratório LIEB · UFSC · 59,15 m²</p>
+  </div>
+  <svg viewBox="0 0 250 140" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- controlador -->
+    <rect x="4" y="40" width="66" height="96" rx="5" fill="#16404a" stroke="#7fb8b0" stroke-width="2"/>
+    <rect x="13" y="50" width="48" height="26" rx="3" fill="#0d2b33" stroke="#7fb8b0" stroke-width="1.5"/>
+    <path d="M17 68 L25 60 L32 65 L41 55 L49 61 L57 57" stroke="#5fd3b8" stroke-width="2"/>
+    <circle cx="20" cy="90" r="5" stroke="#7fb8b0" stroke-width="1.5"/><circle cx="37" cy="90" r="5" stroke="#7fb8b0" stroke-width="1.5"/><circle cx="54" cy="90" r="5" stroke="#7fb8b0" stroke-width="1.5"/>
+    <rect x="13" y="104" width="48" height="8" rx="2" stroke="#7fb8b0" stroke-width="1.5"/>
+    <rect x="13" y="118" width="48" height="8" rx="2" stroke="#7fb8b0" stroke-width="1.5"/>
+    <!-- mangueiras -->
+    <path d="M70 60 C 92 60, 96 30, 118 30" stroke="#f2c94c" stroke-width="2"/>
+    <path d="M70 72 C 100 72, 102 38, 128 38" stroke="#9ad0ff" stroke-width="2"/>
+    <!-- motor e eixo -->
+    <rect x="133" y="4" width="34" height="20" rx="4" fill="#16404a" stroke="#cfe0e3" stroke-width="2"/>
+    <line x1="150" y1="24" x2="150" y2="118" stroke="#cfe0e3" stroke-width="2.5"/>
+    <!-- tampa -->
+    <rect x="106" y="24" width="88" height="10" rx="3" fill="#2a5a64" stroke="#cfe0e3" stroke-width="2"/>
+    <line x1="120" y1="24" x2="120" y2="14" stroke="#cfe0e3" stroke-width="2"/><line x1="180" y1="24" x2="180" y2="10" stroke="#cfe0e3" stroke-width="2"/>
+    <!-- cuba de vidro com meio -->
+    <path d="M112 34 V122 Q112 134 124 134 H176 Q188 134 188 122 V34" fill="#0f3a44" stroke="#cfe0e3" stroke-width="2.5"/>
+    <path d="M114 64 Q131 59 150 64 T186 64 V122 Q186 132 176 132 H124 Q114 132 114 122 Z" fill="#1d8a76" opacity=".85"/>
+    <path d="M120 40 V120" stroke="#ffffff" stroke-width="2" opacity=".25"/>
+    <!-- sonda -->
+    <line x1="176" y1="24" x2="176" y2="104" stroke="#f2c94c" stroke-width="2"/>
+    <!-- hélices -->
+    <g class="helice"><path d="M136 98 H164 M136 114 H164" stroke="#e6f2ef" stroke-width="3"/></g>
+    <!-- aspersor e bolhas -->
+    <path d="M128 126 H172" stroke="#cfe0e3" stroke-width="2" stroke-dasharray="2 4"/>
+    <g fill="#e6f2ef" stroke="none">
+      <circle class="bolha" cx="132" cy="120" r="2.2"/><circle class="bolha" cx="142" cy="122" r="1.6"/><circle class="bolha" cx="158" cy="121" r="2"/><circle class="bolha" cx="168" cy="119" r="1.5"/><circle class="bolha" cx="146" cy="117" r="1.8"/>
+    </g>
+    <!-- frascos de alimentação -->
+    <rect x="204" y="86" width="18" height="48" rx="4" stroke="#9ad0ff" stroke-width="2"/><rect x="206" y="104" width="14" height="28" rx="2" fill="#9ad0ff" opacity=".5"/>
+    <rect x="228" y="96" width="18" height="38" rx="4" stroke="#f2c94c" stroke-width="2"/><rect x="230" y="112" width="14" height="20" rx="2" fill="#f2c94c" opacity=".5"/>
+    <path d="M213 86 C 213 50, 200 40, 188 44" stroke="#9ad0ff" stroke-width="1.5"/>
+    <path d="M237 96 C 237 44, 205 30, 194 30" stroke="#f2c94c" stroke-width="1.5"/>
+  </svg>
+ </div>
   <nav role="tablist" aria-label="Seções do site">
     <button role="tab" data-tab="sala">Sala e mapa de risco</button>
     <button role="tab" data-tab="equipamentos">Equipamentos</button>
@@ -210,10 +262,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
 <!-- ============ MANUTENÇÃO ============ -->
 <section id="manutencao" role="tabpanel" hidden>
   <h2>Manutenção</h2>
-  <h3 style="margin-top:0">Situação dos equipamentos</h3>
-  <div class="card scroll"><table id="tSituacao"></table></div>
-
-  <h3>Registrar manutenção</h3>
+  <h3 style="margin-top:0">Registrar manutenção</h3>
   <div class="card">
     <form id="fMan">
       <label>Equipamento<select name="equipamento" required></select></label>
@@ -232,6 +281,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
       <div class="full"><button class="btn" type="submit">Salvar manutenção</button><div class="msg" aria-live="polite"></div></div>
     </form>
   </div>
+
+  <h3>Situação dos equipamentos</h3>
+  <div class="card scroll"><table id="tSituacao"></table></div>
 
   <h3>Histórico</h3>
   <div class="row no-print">
@@ -264,7 +316,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
         <label>Telefone<input type="tel" name="telefone"></label>
         <label>Início<input type="date" name="inicio"></label>
         <label>Fim<input type="date" name="fim"></label>
-        <label class="full">Treinamentos feitos (separe por vírgula)<input name="treinamentos" placeholder="Autoclave, fluxo laminar, biorreatores"></label>
+        <fieldset class="full trein"><legend>Treinamentos feitos</legend><div id="icTrein"></div></fieldset>
         <label class="full">Artigo do mês (título ou link)<input name="artigo"></label>
         <div class="full row" style="margin:0"><button class="btn" type="submit">Salvar IC</button><button class="btn sec" type="reset">Limpar</button><div class="msg" aria-live="polite"></div></div>
       </form>
@@ -280,6 +332,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
 const API_URL = "";
 // Dias sem atualizar a lista de ICs antes de mostrar o aviso.
 const DIAS_ATUALIZAR_ICS = 90;
+// Treinamentos que podem ser marcados para cada IC.
+const TREINAMENTOS = ["Reator","Biorreator","Shakers","Autoclaves (sala de autoclaves)","Fluxo laminar","Centrífugas","Micropipetas","Balança analítica (sala ANA)","pHmetro","Microscópio","Destilador (sala de autoclaves)"];
 
 /* ===================== DADOS FIXOS ===================== */
 const EQUIP = [
@@ -601,7 +655,9 @@ $("#icEntrar").addEventListener("click", async () => {
 $("#tIcs").addEventListener("click", async ev => {
   const ed = ev.target.closest("[data-edit]"), del = ev.target.closest("[data-del]");
   if (ed){ const r = ICS.find(x => x.id === ed.dataset.edit); const f = $("#fIc");
-    ["id","nome","orientador","projeto","email","telefone","inicio","fim","treinamentos","artigo"].forEach(k => f[k].value = r[k] ? String(r[k]).slice(0, k==="inicio"||k==="fim" ? 10 : undefined) : "");
+    ["id","nome","orientador","projeto","email","telefone","inicio","fim","artigo"].forEach(k => f[k].value = r[k] ? String(r[k]).slice(0, k==="inicio"||k==="fim" ? 10 : undefined) : "");
+    const feitos = String(r.treinamentos || "").split(";").map(t => t.trim());
+    f.querySelectorAll('input[name="trein"]').forEach(c => c.checked = feitos.includes(c.value));
     f.scrollIntoView({behavior:"smooth"}); }
   if (del){ const r = ICS.find(x => x.id === del.dataset.del);
     if (!confirm(`Excluir ${r.nome} da lista? Isso não pode ser desfeito.`)) return;
@@ -609,7 +665,9 @@ $("#tIcs").addEventListener("click", async ev => {
 });
 $("#fIc").addEventListener("submit", async ev => {
   ev.preventDefault(); const f = ev.target, b = $("button[type=submit]", f); b.disabled = true;
-  const dados = Object.fromEntries(new FormData(f));
+  const fd = new FormData(f);
+  const dados = Object.fromEntries([...fd.entries()].filter(([k]) => k !== "trein"));
+  dados.treinamentos = fd.getAll("trein").join("; ");
   try { await store.send({action: dados.id ? "update" : "add", tipo:"ics", dados, pin:PIN});
         msg(f, "IC salvo.", true); f.reset(); f.id.value = ""; await carregarIcs(); }
   catch(e){ msg(f, "Erro: " + e.message, false); }
@@ -621,6 +679,7 @@ document.querySelectorAll("[data-reload]").forEach(b => b.addEventListener("clic
 
 /* ===================== INÍCIO ===================== */
 preencherSelects(); renderIndice(); renderPops();
+$("#icTrein").innerHTML = TREINAMENTOS.map(t => `<label class="chk"><input type="checkbox" name="trein" value="${esc(t)}">${esc(t)}</label>`).join("");
 abrir(decodeURIComponent(location.hash.slice(1)) || "sala");
 </script>
 </body>
