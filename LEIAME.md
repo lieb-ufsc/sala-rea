@@ -1,7 +1,7 @@
 # Site da Sala de Biorreatores (REA) — LIEB/UFSC
 
-O site tem sete abas: Sala e mapa de risco, Equipamentos, Geladeiras, Protocolos, Registro de uso, Manutenção e ICs.
-Os registros de uso, manutenção, ICs e o conteúdo das geladeiras ficam numa planilha Google. O site fica no GitHub Pages.
+O site tem onze abas: Início, Equipamentos, Geladeiras, Estoques (com a lista de compras), Reagentes, Vidrarias, Empréstimos, Protocolos, Registro de uso, Manutenção e Usuários.
+Todos os registros ficam numa planilha Google. O site fica no GitHub Pages.
 
 Sem configurar a planilha, o site abre em **modo demonstração**: tudo funciona, mas os registros ficam só no navegador de quem usa. Nesse modo, a senha de edição (ICs e geladeiras) é `1234`. Com a planilha ligada, vale a senha definida em `ADMIN_PIN`.
 
@@ -19,7 +19,7 @@ Sem configurar a planilha, o site abre em **modo demonstração**: tudo funciona
 1. Crie uma planilha no Google Drive, por exemplo "REA — Registros".
 2. Na planilha, abra **Extensões › Apps Script**.
 3. Apague o conteúdo do editor e cole todo o `apps-script/Code.gs`. Salve.
-4. Na lista de funções, escolha `criarAbas` e clique em **Executar**. Autorize quando o Google pedir. Isso cria as abas `uso`, `manutencao`, `ics` e `gavetas`. Se a planilha já existia, rode de novo: as abas que já existem só têm o cabeçalho conferido.
+4. Na lista de funções, escolha `criarAbas` e clique em **Executar**. Autorize quando o Google pedir. Isso cria as abas `uso`, `manutencao`, `ics`, `gavetas`, `itens`, `compras` e `emprestimos`. Se a planilha já existia, rode de novo: as abas que já existem só têm o cabeçalho conferido.
 5. Abra **Configurações do projeto** (engrenagem) › **Propriedades do script** › **Adicionar propriedade**:
    - Propriedade: `ADMIN_PIN`
    - Valor: a senha que o responsável vai usar para editar a lista de ICs e o conteúdo das geladeiras.
@@ -48,11 +48,18 @@ const API_URL = "https://script.google.com/macros/s/.../exec";
 | --- | --- |
 | Ver sala, equipamentos e protocolos | Qualquer pessoa com o link |
 | Registrar uso e manutenção | Qualquer pessoa com o link (só adicionar) |
-| Corrigir ou apagar uso e manutenção | Só na planilha, pelo responsável |
 | Ver nome, orientador, projeto, período, treinamentos e artigo dos ICs | Qualquer pessoa com o link |
 | Ver e-mail e telefone dos ICs; cadastrar, editar e excluir ICs | Quem tiver a senha `ADMIN_PIN` |
 | Ver o conteúdo das geladeiras | Qualquer pessoa com o link |
 | Alterar o conteúdo das geladeiras | Quem tiver a senha `ADMIN_PIN` |
+| Ver estoques, reagentes e vidrarias | Qualquer pessoa com o link |
+| Cadastrar, editar e excluir itens de estoque, reagentes e vidrarias | Quem tiver a senha `ADMIN_PIN` |
+| Marcar vidraria como autoclavada ou usada (com o nome) | Qualquer pessoa com o link |
+| Pedir item na lista de compras | Qualquer pessoa com o link |
+| Mudar a situação ou excluir um pedido de compra | Quem tiver a senha `ADMIN_PIN` |
+| Registrar empréstimo | Qualquer pessoa com o link |
+| Ver o contato de quem levou; confirmar devolução; excluir | Quem tiver a senha `ADMIN_PIN` |
+| Corrigir ou excluir registros de uso e manutenção | Na planilha, ou pelo site com a senha |
 
 O e-mail e o telefone dos ICs só saem da planilha quando a senha está certa.
 
@@ -66,6 +73,16 @@ O e-mail e o telefone dos ICs só saem da planilha quando a senha está certa.
 ```
 
 `cat:"equip"` aparece em "Uso dos equipamentos"; `cat:"boas"` em "Boas práticas".
+
+## Usuários
+
+Cada pessoa com acesso à sala é cadastrada na aba Usuários e recebe um nome de usuário único (ex.: `fernando.c`), gerado a partir do nome e que pode ser ajustado antes de salvar. Depois de salvo, ele não muda. Esse usuário é pedido no registro de uso, na manutenção, na lista de compras, nos empréstimos e na marcação de vidrarias: o site só aceita usuários cadastrados e ativos (sem data de fim, ou com fim ainda não passado). Use o mesmo usuário nas etiquetas da geladeira, dos reagentes e dos frascos.
+
+## Carregar listas de uma vez (estoques, reagentes, vidrarias)
+
+A aba `itens` da planilha guarda os três inventários. Cada linha é um item, e a coluna `categoria` diz onde ele aparece: `estoque1` (Armário 1), `estoque2` (Armário 2), `reagente` ou `vidraria`. Para carregar uma lista grande, cole as linhas direto na planilha, deixando `id` com um código único por linha (por exemplo `E1-001`). Datas no formato `AAAA-MM-DD`.
+
+Um item de estoque com `minimo` preenchido aparece como "Abaixo do mínimo" quando a quantidade chegar nele, com o botão "Pedir compra".
 
 ## Links de agendamento
 

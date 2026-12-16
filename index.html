@@ -52,6 +52,12 @@ button.btn:disabled{opacity:.6;cursor:wait}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #333;vertical-align:-2px;margin-right:4px}
 a{color:var(--acc)}
+.descarte{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-left:0;background:var(--acc2);border-color:#b9ddd5}
+.invbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px}
+.invbar label{flex:1;min-width:200px}
+td .btn{padding:6px 10px;min-height:36px;font-size:13px}
+details.add{margin-bottom:12px}
+details.add summary{cursor:pointer;font-weight:600;color:var(--acc);padding:8px 0}
 button.zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 dialog#mapaDlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0d2b33}
 dialog#mapaDlg::backdrop{background:rgba(0,0,0,.7)}
@@ -134,10 +140,14 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
     <button role="tab" data-tab="sala">Início</button>
     <button role="tab" data-tab="equipamentos">Equipamentos</button>
     <button role="tab" data-tab="geladeiras">Geladeiras</button>
+    <button role="tab" data-tab="estoques">Estoques</button>
+    <button role="tab" data-tab="reagentes">Reagentes</button>
+    <button role="tab" data-tab="vidrarias">Vidrarias</button>
+    <button role="tab" data-tab="emprestimos">Empréstimos</button>
     <button role="tab" data-tab="protocolos">Protocolos</button>
     <button role="tab" data-tab="uso">Registro de uso</button>
     <button role="tab" data-tab="manutencao">Manutenção</button>
-    <button role="tab" data-tab="ics">ICs</button>
+    <button role="tab" data-tab="ics">Usuários</button>
   </nav>
 </header>
 <main>
@@ -155,6 +165,14 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
       <tr><th>Responsável pelos resíduos</th><td>Gabriel Siqueira Galvão Novo</td></tr>
       <tr><th>Contato</th><td>[RAMAL / E-MAIL]</td></tr>
     </table>
+  </div>
+
+  <div class="card descarte">
+    <div>
+      <h3 style="margin:0 0 4px">Descarte de resíduos do LIEB</h3>
+      <p class="muted" style="margin:0">Antes de descartar qualquer resíduo, consulte a bombona certa e registre o descarte.</p>
+    </div>
+    <a class="btn" href="https://lieb-ufsc.github.io/descarte-lieb/" target="_blank" rel="noopener">Abrir o sistema de descarte</a>
   </div>
 
   <h3>Mapa de risco</h3>
@@ -225,13 +243,84 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
 <!-- ============ GELADEIRAS ============ -->
 <section id="geladeiras" role="tabpanel" hidden>
   <h2>Geladeiras e freezers</h2>
-  <p class="muted">Amostras e materiais contaminados só nas geladeiras sujas; reagentes e materiais limpos só nas limpas. Para mudar o conteúdo de um compartimento, entre com a senha do responsável.</p>
+  <p class="muted">Amostras e materiais contaminados só nas geladeiras sujas; reagentes e materiais limpos só nas limpas. Para mudar o conteúdo de um compartimento, entre com a senha do responsável. Em cada item, indique o usuário dono (ex.: "Meio YPD 500 mL — fernando.c").</p>
   <div class="row no-print">
     <label>Senha do responsável<input id="gelPin" type="password" autocomplete="off"></label>
     <button class="btn sec" type="button" id="gelEntrar">Entrar para editar</button>
     <span id="gelPinMsg" class="msg"></span>
   </div>
   <div id="gelLista"></div>
+</section>
+
+<!-- ============ ESTOQUES ============ -->
+<section id="estoques" role="tabpanel" hidden>
+  <h2>Estoques</h2>
+  <div data-pin></div>
+  <h3>Armário 1 — Estoque 1</h3>
+  <p class="muted">Ponteiras, Falcons, tubos e outros materiais de consumo.</p>
+  <div data-inv="estoque1"></div>
+  <h3>Armário 2 — Estoque 2</h3>
+  <p class="muted">Itens pequenos e de alto valor.</p>
+  <div data-inv="estoque2"></div>
+
+  <h3 id="compras">Lista de compras</h3>
+  <p class="muted">Qualquer pessoa pode pedir um item. O responsável atualiza a situação do pedido.</p>
+  <div class="card">
+    <form id="fCompra">
+      <label>Item<input name="item" required></label>
+      <label>Quantidade<input name="quantidade" required placeholder="Ex.: 2 caixas"></label>
+      <label>Categoria<select name="categoria"><option>Material de consumo</option><option>Reagente</option><option>Vidraria</option><option>Equipamento / peça</option><option>Outro</option></select></label>
+      <label>Seu usuário<input name="solicitante" required class="userField" list="dlUsuarios" autocomplete="off" autocapitalize="none" placeholder="ex.: fernando.c"></label>
+      <label class="full">Observação (marca, especificação, urgência)<input name="obs"></label>
+      <div class="full"><button class="btn" type="submit">Adicionar à lista</button><div class="msg" aria-live="polite"></div></div>
+    </form>
+  </div>
+  <div class="row no-print">
+    <label>Mostrar<select id="compraFiltro"><option value="abertos">Pedidos em aberto</option><option value="">Todos</option></select></label>
+  </div>
+  <div class="card scroll"><table id="tCompras"></table></div>
+</section>
+
+<!-- ============ REAGENTES ============ -->
+<section id="reagentes" role="tabpanel" hidden>
+  <h2>Reagentes</h2>
+  <p class="muted">Validade vencida aparece em vermelho; a vencer em até 60 dias, em laranja.</p>
+  <div data-pin></div>
+  <div data-inv="reagente"></div>
+</section>
+
+<!-- ============ VIDRARIAS ============ -->
+<section id="vidrarias" role="tabpanel" hidden>
+  <h2>Vidrarias</h2>
+  <p class="muted">Ao autoclavar ou usar uma vidraria, atualize a situação dela aqui. Qualquer pessoa pode marcar; o nome fica registrado.</p>
+  <div data-pin></div>
+  <div data-inv="vidraria"></div>
+</section>
+
+<!-- ============ EMPRÉSTIMOS ============ -->
+<section id="emprestimos" role="tabpanel" hidden>
+  <h2>Empréstimos</h2>
+  <p class="muted">Todo item que sair da REA (equipamento, vidraria, reagente ou outro) deve ser registrado aqui. A devolução é confirmada pelo responsável.</p>
+  <div class="card">
+    <form id="fEmp">
+      <label>Item emprestado<input name="item" required></label>
+      <label>Tipo<select name="tipo"><option>Equipamento</option><option>Vidraria</option><option>Reagente</option><option>Material</option><option>Outro</option></select></label>
+      <label>Quantidade<input name="quantidade" required></label>
+      <label>Quem levou (nome)<input name="solicitante" required></label>
+      <label>Laboratório / sala de destino<input name="destino" required></label>
+      <label>Contato (e-mail ou telefone)<input name="contato"></label>
+      <label>Data de saída<input type="date" name="saida" required></label>
+      <label>Devolução prevista<input type="date" name="previsao" required></label>
+      <label>Registrado por (seu usuário)<input name="registradoPor" required class="userField" list="dlUsuarios" autocomplete="off" autocapitalize="none" placeholder="ex.: fernando.c"></label>
+      <label class="full">Observação (estado do item, acessórios)<input name="obs"></label>
+      <div class="full"><button class="btn" type="submit">Registrar empréstimo</button><div class="msg" aria-live="polite"></div></div>
+    </form>
+  </div>
+  <div data-pin></div>
+  <div class="row no-print">
+    <label>Mostrar<select id="empFiltro"><option value="abertos">Em aberto</option><option value="">Todos</option></select></label>
+  </div>
+  <div class="card scroll"><table id="tEmp"></table></div>
 </section>
 
 <!-- ============ PROTOCOLOS ============ -->
@@ -253,7 +342,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
       <label>Data<input type="date" name="data" required></label>
       <label>Início<input type="time" name="inicio" required></label>
       <label>Término previsto<input type="time" name="fim"></label>
-      <label>Usuário<input name="usuario" required autocomplete="name"></label>
+      <label>Seu usuário<input name="usuario" required class="userField" list="dlUsuarios" autocomplete="off" autocapitalize="none" placeholder="ex.: fernando.c"></label>
       <label>Orientador<input name="orientador"></label>
       <label class="full">Experimento / condições (temperatura, rpm, volume…)<input name="experimento" required></label>
       <label class="full">Observações e problemas encontrados<textarea name="observacoes"></textarea></label>
@@ -281,7 +370,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
       <label>Situação após o serviço<select name="status" required>
         <option>Em operação</option><option>Em operação com restrição</option><option>Fora de uso</option><option>Aguardando peça / assistência</option>
       </select></label>
-      <label>Responsável<input name="responsavel" required></label>
+      <label>Responsável (usuário)<input name="responsavel" required class="userField" list="dlUsuarios" autocomplete="off" autocapitalize="none" placeholder="ex.: fernando.c"></label>
       <label>Empresa / técnico<input name="empresa"></label>
       <label>Próxima manutenção<input type="date" name="proxima"></label>
       <label>Custo (R$)<input name="custo" inputmode="decimal"></label>
@@ -303,7 +392,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
 
 <!-- ============ ICs ============ -->
 <section id="ics" role="tabpanel" hidden>
-  <h2>Alunos de Iniciação Científica</h2>
+  <h2>Usuários da sala</h2>
+  <p class="muted">Todas as pessoas com acesso à REA: ICs, pós-graduandos, técnicos, professores e visitantes. Cada pessoa tem um <b>usuário</b> único, que vale para tudo: registros do site, etiquetas na geladeira e nos reagentes, marcação de equipamentos e vidrarias. Assim não há confusão entre pessoas com o mesmo nome.</p>
   <p id="icAtual" class="muted"></p>
   <div class="row no-print">
     <label>Senha do responsável<input id="icPin" type="password" autocomplete="off"></label>
@@ -313,26 +403,29 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
   <div class="card scroll"><table id="tIcs"></table></div>
 
   <div id="icEdit" hidden>
-    <h3>Cadastrar ou atualizar IC</h3>
+    <h3>Cadastrar ou atualizar usuário</h3>
     <div class="card">
       <form id="fIc">
         <input type="hidden" name="id">
-        <label>Nome<input name="nome" required></label>
-        <label>Orientador<input name="orientador" required></label>
-        <label class="full">Projeto<input name="projeto" required></label>
+        <label>Nome completo<input name="nome" required></label>
+        <label>Usuário (gerado pelo nome)<input name="usuario" required pattern="[a-z0-9._\-]{3,30}" autocapitalize="none" title="Letras minúsculas sem acento, números, ponto, hífen ou sublinhado (3 a 30)"></label>
+        <label>Vínculo<select name="vinculo"><option>IC</option><option>Mestrado</option><option>Doutorado</option><option>Pós-doutorado</option><option>Técnico</option><option>Professor</option><option>Visitante</option><option>Outro</option></select></label>
+        <label>Orientador / responsável<input name="orientador"></label>
+        <label class="full">Projeto<input name="projeto"></label>
         <label>E-mail<input type="email" name="email"></label>
         <label>Telefone<input type="tel" name="telefone"></label>
         <label>Início<input type="date" name="inicio"></label>
         <label>Fim<input type="date" name="fim"></label>
         <fieldset class="full trein"><legend>Treinamentos feitos</legend><div id="icTrein"></div></fieldset>
         <label class="full">Artigo do mês (título ou link)<input name="artigo"></label>
-        <div class="full row" style="margin:0"><button class="btn" type="submit">Salvar IC</button><button class="btn sec" type="reset">Limpar</button><div class="msg" aria-live="polite"></div></div>
+        <div class="full row" style="margin:0"><button class="btn" type="submit">Salvar usuário</button><button class="btn sec" type="reset">Limpar</button><div class="msg" aria-live="polite"></div></div>
       </form>
     </div>
   </div>
 </section>
 </main>
 
+<datalist id="dlUsuarios"></datalist>
 <dialog id="mapaDlg" aria-label="Mapa de risco ampliado">
   <div class="dlgbar"><span>Mapa de risco — use os dedos ou a rolagem para mover</span><button type="button" class="btn" id="mapaFechar">Fechar</button></div>
   <div class="dlgimg"><img src="img/mapa-de-risco.jpg" alt="Mapa de risco da Sala de Reatores, ampliado"></div>
@@ -344,6 +437,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
 const API_URL = "";
 // Dias sem atualizar a lista de ICs antes de mostrar o aviso.
 const DIAS_ATUALIZAR_ICS = 90;
+// Campos que só aparecem com a senha do responsável.
+const PRIVADOS = {ics:["email","telefone"], emprestimos:["contato"]};
 // Treinamentos que podem ser marcados para cada IC.
 const TREINAMENTOS = ["Reator","Biorreator","Shakers","Autoclaves (sala de autoclaves)","Fluxo laminar","Centrífugas","Micropipetas","Balança analítica (sala ANA)","pHmetro","Microscópio","Destilador (sala de autoclaves)"];
 
@@ -422,7 +517,7 @@ const DEMO = !API_URL;
 if (DEMO) $("#demo").hidden = false;
 const store = {
   async list(tipo, pin=""){
-    if (DEMO){ const all = JSON.parse(localStorage.getItem("rea_"+tipo) || "[]"); return tipo==="ics" && !pinOk ? all.map(({email,telefone,...r})=>r) : all; }
+    if (DEMO){ const all = JSON.parse(localStorage.getItem("rea_"+tipo) || "[]"); return !pinOk && PRIVADOS[tipo] ? all.map(r => { const c = {...r}; PRIVADOS[tipo].forEach(k => delete c[k]); return c; }) : all; }
     const r = await fetch(`${API_URL}?action=list&tipo=${encodeURIComponent(tipo)}&pin=${encodeURIComponent(pin)}`);
     const j = await r.json(); if (!j.ok) throw new Error(j.erro || "Erro ao ler"); return j.dados;
   },
@@ -431,6 +526,7 @@ const store = {
       const k = "rea_"+body.tipo, all = JSON.parse(localStorage.getItem(k) || "[]");
       if (body.action === "add"){ all.push({...body.dados, id: body.dados.id || crypto.randomUUID(), criadoEm: new Date().toISOString()}); }
       if (body.action === "update"){ const i = all.findIndex(x => x.id === body.dados.id); if (i>=0) all[i] = {...all[i], ...body.dados, atualizadoEm:new Date().toISOString()}; }
+      if (body.action === "autoclavar"){ const i = all.findIndex(x => x.id === body.id); if (i>=0) Object.assign(all[i], {status:body.status, dataAutoclave: body.status === "Autoclavada" ? hoje() : "", autoclavadoPor: body.por, atualizadoEm:new Date().toISOString()}); }
       if (body.action === "upsert"){ const i = all.findIndex(x => x.id === body.dados.id); const d = {...body.dados, atualizadoEm:new Date().toISOString()}; if (i>=0) all[i] = {...all[i], ...d}; else all.push(d); }
       if (body.action === "delete"){ const i = all.findIndex(x => x.id === body.id); if (i>=0) all.splice(i,1); }
       localStorage.setItem(k, JSON.stringify(all)); return {ok:true};
@@ -452,7 +548,7 @@ function abrir(hash){
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
   document.querySelectorAll("main section").forEach(s => s.hidden = s.id !== tab);
   if (tab === "equipamentos") mostrarEquip(eqId);
-  if (!loaded[tab]) { loaded[tab] = true; ({uso:carregarUso, manutencao:carregarMan, ics:carregarIcs, geladeiras:carregarGel})[tab]?.(); }
+  if (!loaded[tab]) { loaded[tab] = true; ({uso:carregarUso, manutencao:carregarMan, ics:carregarIcs, geladeiras:carregarGel, estoques:carregarEstoques, reagentes:carregarItens, vidrarias:carregarItens, emprestimos:carregarEmp})[tab]?.(); }
   window.scrollTo(0, 0);
 }
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => { location.hash = b.dataset.tab; }));
@@ -613,7 +709,7 @@ $("#gelEntrar").addEventListener("click", async () => {
   const pin = $("#gelPin").value, m = $("#gelPinMsg");
   m.textContent = "Verificando…"; m.className = "msg";
   try {
-    if (await store.checkPin(pin)){ gelPinOk = true; gelPin = pin; m.textContent = "Edição liberada."; m.className = "msg ok"; renderGel(); }
+    if (await store.checkPin(pin)){ liberar(pin); m.textContent = "Edição liberada."; m.className = "msg ok"; }
     else { m.textContent = "Senha incorreta."; m.className = "msg err"; }
   } catch(e){ m.textContent = "Erro: " + e.message; m.className = "msg err"; }
 });
@@ -644,32 +740,34 @@ function renderIcs(){
   if (ultima){
     const dias = Math.floor((new Date() - new Date(ultima)) / 864e5);
     p.innerHTML = `Lista atualizada em ${fmtData(ultima)}.` + (dias > DIAS_ATUALIZAR_ICS ? ` <span class="pill warn">Atualização pendente (${dias} dias)</span>` : "");
-  } else p.textContent = "Nenhum IC cadastrado ainda.";
-  const ativos = ICS.slice().sort((a,b) => String(a.nome).localeCompare(String(b.nome), "pt-BR"));
+  } else p.textContent = "Nenhum usuário cadastrado ainda.";
+  const lista = ICS.slice().sort((a,b) => (ativo(b) - ativo(a)) || String(a.nome).localeCompare(String(b.nome), "pt-BR"));
   const contato = pinOk ? `<th>Contato</th>` : "";
-  $("#tIcs").innerHTML = `<tr><th>Nome</th><th>Orientador</th><th>Projeto</th>${contato}<th>Período</th><th>Treinamentos</th><th>Artigo do mês</th>${pinOk ? "<th></th>" : ""}</tr>` +
-    (ativos.map(r => {
-      const encerrado = r.fim && r.fim < hoje();
-      return `<tr><td>${esc(r.nome)}${encerrado ? ` <span class="pill na">Encerrado</span>` : ""}</td><td>${esc(r.orientador)}</td><td>${esc(r.projeto)}</td>` +
+  $("#tIcs").innerHTML = `<tr><th>Usuário</th><th>Nome</th><th>Vínculo</th><th>Orientador / responsável</th><th>Projeto</th>${contato}<th>Período</th><th>Treinamentos</th><th>Artigo do mês</th>${pinOk ? "<th></th>" : ""}</tr>` +
+    (lista.map(r => {
+      return `<tr><td><b>${esc(r.usuario) || '<span class="pill warn">sem usuário</span>'}</b></td><td>${esc(r.nome)}${ativo(r) ? "" : ` <span class="pill na">Sem acesso</span>`}</td><td>${esc(r.vinculo)}</td><td>${esc(r.orientador)}</td><td>${esc(r.projeto)}</td>` +
         (pinOk ? `<td>${esc(r.email)}${r.telefone ? "<br>"+esc(r.telefone) : ""}</td>` : "") +
         `<td>${fmtData(r.inicio)}${r.fim ? " a "+fmtData(r.fim) : ""}</td><td>${esc(r.treinamentos)}</td><td>${linkSeguro(r.artigo)}</td>` +
         (pinOk ? `<td style="white-space:nowrap"><button class="btn sec" type="button" data-edit="${esc(r.id)}">Editar</button> <button class="btn sec" type="button" data-del="${esc(r.id)}">Excluir</button></td>` : "") + `</tr>`;
-    }).join("") || `<tr><td colspan="8" class="muted">Nenhum IC cadastrado.</td></tr>`);
+    }).join("") || `<tr><td colspan="10" class="muted">Nenhum usuário cadastrado.</td></tr>`);
+  $("#dlUsuarios").innerHTML = ICS.filter(r => r.usuario && ativo(r)).map(r => `<option value="${esc(r.usuario)}">${esc(r.nome)}</option>`).join("");
 }
 $("#icEntrar").addEventListener("click", async () => {
   const pin = $("#icPin").value, m = $("#icPinMsg");
   m.textContent = "Verificando…"; m.className = "msg";
   try {
-    if (await store.checkPin(pin)){ pinOk = true; PIN = pin; m.textContent = "Edição liberada."; m.className = "msg ok"; $("#icEdit").hidden = false; await carregarIcs(); }
+    if (await store.checkPin(pin)){ liberar(pin); m.textContent = "Edição liberada."; m.className = "msg ok"; }
     else { m.textContent = "Senha incorreta."; m.className = "msg err"; }
   } catch(e){ m.textContent = "Erro: " + e.message; m.className = "msg err"; }
 });
 $("#tIcs").addEventListener("click", async ev => {
   const ed = ev.target.closest("[data-edit]"), del = ev.target.closest("[data-del]");
   if (ed){ const r = ICS.find(x => x.id === ed.dataset.edit); const f = $("#fIc");
-    ["id","nome","orientador","projeto","email","telefone","inicio","fim","artigo"].forEach(k => f[k].value = r[k] ? String(r[k]).slice(0, k==="inicio"||k==="fim" ? 10 : undefined) : "");
+    ["id","nome","usuario","vinculo","orientador","projeto","email","telefone","inicio","fim","artigo"].forEach(k => f[k].value = r[k] ? String(r[k]).slice(0, k==="inicio"||k==="fim" ? 10 : undefined) : "");
     const feitos = String(r.treinamentos || "").split(";").map(t => t.trim());
     f.querySelectorAll('input[name="trein"]').forEach(c => c.checked = feitos.includes(c.value));
+    if (!f.vinculo.value) f.vinculo.value = "IC";
+    f.usuario.readOnly = !!r.usuario; f.usuario.dataset.manual = "1";
     f.scrollIntoView({behavior:"smooth"}); }
   if (del){ const r = ICS.find(x => x.id === del.dataset.del);
     if (!confirm(`Excluir ${r.nome} da lista? Isso não pode ser desfeito.`)) return;
@@ -680,14 +778,244 @@ $("#fIc").addEventListener("submit", async ev => {
   const fd = new FormData(f);
   const dados = Object.fromEntries([...fd.entries()].filter(([k]) => k !== "trein"));
   dados.treinamentos = fd.getAll("trein").join("; ");
+  dados.usuario = String(dados.usuario || "").trim().toLowerCase();
+  if (ICS.some(u => u.usuario === dados.usuario && u.id !== dados.id)){ msg(f, `O usuário "${dados.usuario}" já existe. Escolha outro.`, false); b.disabled = false; return; }
   try { await store.send({action: dados.id ? "update" : "add", tipo:"ics", dados, pin:PIN});
-        msg(f, "IC salvo.", true); f.reset(); f.id.value = ""; await carregarIcs(); }
+        msg(f, `Usuário ${dados.usuario} salvo.`, true); f.reset(); f.id.value = ""; await carregarIcs(); }
   catch(e){ msg(f, "Erro: " + e.message, false); }
   b.disabled = false;
 });
-$("#fIc").addEventListener("reset", () => setTimeout(() => { $("#fIc").id.value = ""; }));
+$("#fIc").addEventListener("reset", () => setTimeout(() => { const f = $("#fIc"); f.id.value = ""; f.usuario.readOnly = false; delete f.usuario.dataset.manual; }));
+
+/* ===================== USUÁRIOS: geração e validação ===================== */
+function ativo(u){ return !u.fim || String(u.fim).slice(0,10) >= hoje(); }
+function semAcento(t){ return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " "); }
+function gerarUsuario(nome, idAtual){
+  const partes = semAcento(nome).split(/\s+/).filter(p => p && !["da","de","do","das","dos","e"].includes(p));
+  if (!partes.length) return "";
+  const pri = partes[0], ult = partes.length > 1 ? partes[partes.length - 1] : "";
+  const usado = u => ICS.some(x => x.usuario === u && x.id !== idAtual);
+  const cand = ult ? [pri + "." + ult[0], pri + "." + ult.slice(0,2), pri + "." + ult] : [pri];
+  for (const c of cand) if (!usado(c)) return c;
+  for (let n = 2; ; n++) if (!usado(cand[cand.length - 1] + n)) return cand[cand.length - 1] + n;
+}
+$("#fIc").nome.addEventListener("input", () => { const f = $("#fIc"); if (!f.usuario.dataset.manual) f.usuario.value = gerarUsuario(f.nome.value, f.id.value); });
+$("#fIc").usuario.addEventListener("input", ev => { ev.target.dataset.manual = "1"; });
+function acharUsuario(v){ const u = String(v || "").trim().toLowerCase(); return ICS.find(x => x.usuario === u && ativo(x)); }
+// Antes de qualquer envio: todo campo de usuário precisa ser um usuário cadastrado e ativo.
+document.addEventListener("submit", ev => {
+  const campos = ev.target.querySelectorAll?.(".userField") || [];
+  for (const c of campos){
+    c.value = c.value.trim().toLowerCase();
+    if (!acharUsuario(c.value)){
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      msg(ev.target, `"${c.value}" não é um usuário cadastrado e ativo. Veja a aba Usuários ou procure o responsável.`, false);
+      c.focus(); return;
+    }
+  }
+}, true);
+// No registro de uso, o orientador vem do cadastro.
+$("#fUso").usuario.addEventListener("change", ev => { const u = acharUsuario(ev.target.value); if (u && u.orientador) $("#fUso").orientador.value = u.orientador; });
 
 document.querySelectorAll("[data-reload]").forEach(b => b.addEventListener("click", () => b.dataset.reload === "uso" ? carregarUso() : carregarMan()));
+
+/* ===================== SENHA DO RESPONSÁVEL (compartilhada) ===================== */
+function liberar(pin){
+  pinOk = true; PIN = pin; gelPinOk = true; gelPin = pin;
+  $("#icEdit").hidden = false;
+  document.querySelectorAll("[data-pin]").forEach(d => d.innerHTML = `<p class="msg ok no-print">Edição liberada para o responsável.</p>`);
+  if (loaded.ics) carregarIcs();
+  if (loaded.geladeiras) renderGel();
+  if (ITENS_OK) renderTodosInv();
+  if (loaded.estoques) carregarCompras();
+  if (loaded.emprestimos) carregarEmp();
+}
+function montarPinRows(){
+  document.querySelectorAll("[data-pin]").forEach(d => {
+    d.innerHTML = `<div class="row no-print"><label>Senha do responsável<input type="password" autocomplete="off" class="pinIn"></label>
+      <button class="btn sec pinBtn" type="button">Entrar para editar</button><span class="msg" aria-live="polite"></span></div>`;
+  });
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest(".pinBtn"); if (!b) return;
+  const row = b.closest(".row"), m = $(".msg", row), pin = $(".pinIn", row).value;
+  m.textContent = "Verificando…"; m.className = "msg";
+  try { if (await store.checkPin(pin)) liberar(pin); else { m.textContent = "Senha incorreta."; m.className = "msg err"; } }
+  catch(e){ m.textContent = "Erro: " + e.message; m.className = "msg err"; }
+});
+
+/* ===================== INVENTÁRIOS (estoques, reagentes, vidrarias) ===================== */
+const CATS = {
+  estoque1: {nome:"Armário 1", campos:[["nome","Item",1],["especificacao","Especificação (marca, tamanho)"],["quantidade","Quantidade",1],["unidade","Unidade (cx, pct, un)"],["minimo","Estoque mínimo"],["local","Prateleira / posição"],["obs","Observação"]]},
+  estoque2: {nome:"Armário 2", campos:[["nome","Item",1],["especificacao","Especificação (marca, tamanho)"],["quantidade","Quantidade",1],["unidade","Unidade (cx, pct, un)"],["minimo","Estoque mínimo"],["local","Prateleira / posição"],["obs","Observação"]]},
+  reagente: {nome:"Reagente", campos:[["nome","Reagente",1],["especificacao","Marca / pureza / CAS"],["quantidade","Quantidade",1],["unidade","Unidade (g, mL, kg, L)"],["minimo","Estoque mínimo"],["lote","Lote"],["validade","Validade","date"],["local","Local de armazenamento"],["obs","Observação (riscos, cuidados)"]]},
+  vidraria: {nome:"Vidraria", campos:[["nome","Vidraria",1],["especificacao","Capacidade / tipo"],["quantidade","Quantidade",1],["local","Local"],["obs","Observação"]]}
+};
+let ITENS = [], ITENS_OK = false, itensCarregando = null;
+function carregarItens(){
+  if (!itensCarregando) itensCarregando = (async () => {
+    document.querySelectorAll("[data-inv]").forEach(d => d.innerHTML = `<p class="muted">Carregando…</p>`);
+    try { ITENS = await store.list("itens"); ITENS_OK = true; renderTodosInv(); }
+    catch(e){ itensCarregando = null; document.querySelectorAll("[data-inv]").forEach(d => d.innerHTML = `<p class="msg err">Não foi possível carregar: ${esc(e.message)}</p>`); }
+  })();
+  return itensCarregando;
+}
+async function recarregarItens(){ ITENS = await store.list("itens"); renderTodosInv(); }
+function renderTodosInv(){ document.querySelectorAll("[data-inv]").forEach(renderInv); }
+const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : n; };
+function situacaoItem(r, cat){
+  const p = [];
+  if (num(r.minimo) !== null && num(r.quantidade) !== null && num(r.quantidade) <= num(r.minimo)) p.push(`<span class="pill warn">Abaixo do mínimo</span>`);
+  if (cat === "reagente" && r.validade){
+    const dias = (new Date(r.validade) - new Date(hoje())) / 864e5;
+    if (dias < 0) p.push(`<span class="pill bad">Vencido</span>`); else if (dias <= 60) p.push(`<span class="pill warn">Vence em ${Math.round(dias)} dias</span>`);
+  }
+  return p.join(" ");
+}
+function renderInv(box){
+  const cat = box.dataset.inv, cfg = CATS[cat];
+  const busca = box.querySelector(".invBusca")?.value || "";
+  const filtro = box.querySelector(".invFiltro")?.value || "";
+  const q = busca.trim().toLowerCase();
+  const diasVal = r => r.validade ? (new Date(r.validade) - new Date(hoje())) / 864e5 : null;
+  const doCat = ITENS.filter(r => r.categoria === cat);
+  const passa = r => !filtro || (filtro === "vencido" ? diasVal(r) !== null && diasVal(r) < 0 : filtro === "60" ? diasVal(r) !== null && diasVal(r) >= 0 && diasVal(r) <= 60 : !r.validade);
+  const rows = doCat.filter(r => (!q || [r.nome,r.especificacao,r.local,r.obs].join(" ").toLowerCase().includes(q)) && passa(r))
+                    .sort((a,b) => String(a.nome).localeCompare(String(b.nome), "pt-BR"));
+  const cols = cfg.campos.filter(([k]) => k !== "obs" && k !== "unidade" && k !== "minimo");
+  let head = cols.map(([,l]) => `<th>${esc(l.replace(/ \(.*\)/, ""))}</th>`).join("");
+  head += `<th>Situação</th>`;
+  head += `<th>Observação</th>` + (pinOk || cat === "vidraria" ? `<th></th>` : "");
+  const linhas = rows.map(r => {
+    let tds = cols.map(([k,,t]) => `<td>${k === "quantidade" ? esc(r.quantidade) + (r.unidade ? " " + esc(r.unidade) : "") : t === "date" ? fmtData(r[k]) : esc(r[k])}</td>`).join("");
+    if (cat === "vidraria"){
+      const st = r.status === "Autoclavada" ? `<span class="pill ok">Autoclavada</span><br><span class="muted">${fmtData(r.dataAutoclave)}${r.autoclavadoPor ? " · " + esc(r.autoclavadoPor) : ""}</span>`
+               : r.status ? `<span class="pill na">${esc(r.status)}</span>${r.autoclavadoPor ? `<br><span class="muted">${esc(r.autoclavadoPor)}</span>` : ""}` : `<span class="pill na">Sem informação</span>`;
+      tds += `<td>${st}</td>`;
+    } else tds += `<td>${situacaoItem(r, cat)}${cat !== "reagente" && cat !== "vidraria" && situacaoItem(r, cat) ? ` <button class="btn sec" type="button" data-comprar="${esc(r.id)}">Pedir compra</button>` : ""}</td>`;
+    tds += `<td>${esc(r.obs)}</td>`;
+    let acts = "";
+    if (cat === "vidraria") acts += `<button class="btn sec" type="button" data-autoc="${esc(r.id)}" data-st="Autoclavada">Autoclavei</button> <button class="btn sec" type="button" data-autoc="${esc(r.id)}" data-st="Não autoclavada">Usei / não estéril</button> `;
+    if (pinOk) acts += `<button class="btn sec" type="button" data-iedit="${esc(r.id)}">Editar</button> <button class="btn sec" type="button" data-idel="${esc(r.id)}">Excluir</button>`;
+    return `<tr>${tds}${acts ? `<td style="white-space:nowrap">${acts}</td>` : ""}</tr>`;
+  }).join("");
+  const form = pinOk ? `<details class="add"><summary>Adicionar ou editar ${esc(cfg.nome.toLowerCase())}</summary><div class="card"><form class="fInv">
+      <input type="hidden" name="id">
+      ${cfg.campos.map(([k,l,t]) => `<label${k === "obs" ? ' class="full"' : ""}>${esc(l)}<input name="${k}"${t === "date" ? ' type="date"' : ""}${t === 1 ? " required" : ""}></label>`).join("")}
+      <div class="full row" style="margin:0"><button class="btn" type="submit">Salvar</button><button class="btn sec" type="reset">Limpar</button><span class="msg" aria-live="polite"></span></div>
+    </form></div></details>` : "";
+  const aberto = box.querySelector("details.add")?.open;
+  let resumo = "", filtroSel = "";
+  if (cat === "reagente"){
+    const venc = doCat.filter(r => diasVal(r) !== null && diasVal(r) < 0).length, prox = doCat.filter(r => diasVal(r) !== null && diasVal(r) >= 0 && diasVal(r) <= 60).length, sem = doCat.filter(r => !r.validade).length;
+    resumo = `<p class="no-print" style="margin:0 0 10px"><span class="pill bad">${venc} vencido${venc === 1 ? "" : "s"}</span> <span class="pill warn">${prox} vence${prox === 1 ? "" : "m"} em até 60 dias</span> <span class="pill na">${sem} sem validade cadastrada</span></p>`;
+    filtroSel = `<label style="flex:0 1 220px">Mostrar<select class="invFiltro">${[["","Todos"],["vencido","Vencidos"],["60","Vencem em até 60 dias"],["sem","Sem validade cadastrada"]].map(([v,l]) => `<option value="${v}"${v === filtro ? " selected" : ""}>${l}</option>`).join("")}</select></label>`;
+  }
+  box.innerHTML = resumo + `<div class="invbar no-print"><label>Buscar<input type="search" class="invBusca" value="${esc(busca)}"></label>${filtroSel}<span class="muted">${rows.length} ${rows.length === 1 ? "item" : "itens"}</span></div>
+    ${form}<div class="card scroll"><table><tr>${head}</tr>${linhas || `<tr><td colspan="12" class="muted">Nenhum item cadastrado.</td></tr>`}</table></div>`;
+  if (aberto) box.querySelector("details.add").open = true;
+}
+document.addEventListener("change", ev => { if (ev.target.classList.contains("invFiltro")) renderInv(ev.target.closest("[data-inv]")); });
+document.addEventListener("input", ev => {
+  if (!ev.target.classList.contains("invBusca")) return;
+  const box = ev.target.closest("[data-inv]"), pos = ev.target.selectionStart;
+  renderInv(box); const i = $(".invBusca", box); i.focus(); i.setSelectionRange(pos, pos);
+});
+document.addEventListener("submit", async ev => {
+  const f = ev.target; if (!f.classList.contains("fInv")) return;
+  ev.preventDefault(); const cat = f.closest("[data-inv]").dataset.inv, b = $("button[type=submit]", f); b.disabled = true;
+  const dados = {...Object.fromEntries(new FormData(f)), categoria: cat};
+  try { await store.send({action: dados.id ? "update" : "add", tipo:"itens", dados, pin:PIN}); await recarregarItens(); }
+  catch(e){ msg(f, "Erro: " + e.message, false); b.disabled = false; }
+});
+document.addEventListener("click", async ev => {
+  const ed = ev.target.closest("[data-iedit]"), del = ev.target.closest("[data-idel]"), au = ev.target.closest("[data-autoc]"), cp = ev.target.closest("[data-comprar]");
+  if (ed){ const r = ITENS.find(x => x.id === ed.dataset.iedit), box = ed.closest("[data-inv]"), det = $("details.add", box), f = $(".fInv", box);
+    det.open = true; [...f.elements].forEach(el => { if (el.name) el.value = el.type === "date" ? String(r[el.name] || "").slice(0,10) : (r[el.name] || ""); }); f.scrollIntoView({behavior:"smooth"}); }
+  if (del){ const r = ITENS.find(x => x.id === del.dataset.idel);
+    if (!confirm(`Excluir "${r.nome}"? Isso não pode ser desfeito.`)) return;
+    try { await store.send({action:"delete", tipo:"itens", id:r.id, pin:PIN}); await recarregarItens(); } catch(e){ alert("Erro: " + e.message); } }
+  if (au){ const quem = (prompt(au.dataset.st === "Autoclavada" ? "Seu usuário (quem autoclavou):" : "Seu usuário (quem usou):") || "").trim().toLowerCase(); if (!quem) return;
+    if (!acharUsuario(quem)){ alert(`"${quem}" não é um usuário cadastrado e ativo.`); return; }
+    au.disabled = true;
+    try { await store.send({action:"autoclavar", tipo:"itens", id:au.dataset.autoc, status:au.dataset.st, por:quem}); await recarregarItens(); } catch(e){ alert("Erro: " + e.message); au.disabled = false; } }
+  if (cp){ const r = ITENS.find(x => x.id === cp.dataset.comprar), f = $("#fCompra");
+    f.item.value = r.nome + (r.especificacao ? " — " + r.especificacao : ""); f.categoria.value = r.categoria === "reagente" ? "Reagente" : r.categoria === "vidraria" ? "Vidraria" : "Material de consumo";
+    location.hash = "estoques"; setTimeout(() => { $("#compras").scrollIntoView({behavior:"smooth"}); f.quantidade.focus(); }, 50); }
+});
+
+/* ===================== LISTA DE COMPRAS ===================== */
+const STATUS_COMPRA = ["Solicitado","Aprovado","Comprado","Recebido","Cancelado"];
+let COMPRAS = [];
+function carregarEstoques(){ carregarItens(); carregarCompras(); }
+async function carregarCompras(){
+  $("#tCompras").innerHTML = `<tr><td class="muted">Carregando…</td></tr>`;
+  try { COMPRAS = await store.list("compras"); renderCompras(); }
+  catch(e){ $("#tCompras").innerHTML = `<tr><td class="msg err">Não foi possível carregar: ${esc(e.message)}</td></tr>`; }
+}
+function renderCompras(){
+  const so = $("#compraFiltro").value === "abertos";
+  const rows = COMPRAS.filter(r => !so || !["Recebido","Cancelado"].includes(r.status || "Solicitado")).sort((a,b) => String(b.criadoEm).localeCompare(String(a.criadoEm)));
+  $("#tCompras").innerHTML = `<tr><th>Pedido em</th><th>Item</th><th>Quantidade</th><th>Categoria</th><th>Quem pediu</th><th>Observação</th><th>Situação</th>${pinOk ? "<th></th>" : ""}</tr>` +
+    (rows.map(r => { const st = r.status || "Solicitado";
+      const cls = st === "Recebido" ? "ok" : st === "Cancelado" ? "na" : st === "Comprado" ? "ok" : "warn";
+      const sel = pinOk ? `<select data-cst="${esc(r.id)}" aria-label="Situação do pedido">${STATUS_COMPRA.map(o => `<option${o === st ? " selected" : ""}>${o}</option>`).join("")}</select>` : `<span class="pill ${cls}">${esc(st)}</span>`;
+      return `<tr><td>${fmtData(r.criadoEm)}</td><td>${esc(r.item)}</td><td>${esc(r.quantidade)}</td><td>${esc(r.categoria)}</td><td>${esc(r.solicitante)}</td><td>${esc(r.obs)}</td><td>${sel}</td>${pinOk ? `<td><button class="btn sec" type="button" data-cdel="${esc(r.id)}">Excluir</button></td>` : ""}</tr>`; }).join("")
+     || `<tr><td colspan="8" class="muted">Nenhum pedido.</td></tr>`);
+}
+$("#compraFiltro").addEventListener("change", renderCompras);
+$("#fCompra").addEventListener("submit", async ev => {
+  ev.preventDefault(); const f = ev.target, b = $("button[type=submit]", f); b.disabled = true;
+  const dados = {...Object.fromEntries(new FormData(f)), status:"Solicitado"};
+  try { await store.send({action:"add", tipo:"compras", dados}); msg(f, "Pedido adicionado.", true); f.item.value = ""; f.quantidade.value = ""; f.obs.value = ""; await carregarCompras(); }
+  catch(e){ msg(f, "Erro: " + e.message, false); }
+  b.disabled = false;
+});
+$("#tCompras").addEventListener("change", async ev => {
+  const s = ev.target.closest("[data-cst]"); if (!s) return; const r = COMPRAS.find(x => x.id === s.dataset.cst);
+  try { await store.send({action:"update", tipo:"compras", dados:{...r, status:s.value}, pin:PIN}); await carregarCompras(); } catch(e){ alert("Erro: " + e.message); }
+});
+$("#tCompras").addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-cdel]"); if (!b) return; const r = COMPRAS.find(x => x.id === b.dataset.cdel);
+  if (!confirm(`Excluir o pedido "${r.item}"?`)) return;
+  try { await store.send({action:"delete", tipo:"compras", id:r.id, pin:PIN}); await carregarCompras(); } catch(e){ alert("Erro: " + e.message); }
+});
+
+/* ===================== EMPRÉSTIMOS ===================== */
+let EMP = [];
+async function carregarEmp(){
+  $("#tEmp").innerHTML = `<tr><td class="muted">Carregando…</td></tr>`;
+  try { EMP = await store.list("emprestimos", pinOk ? PIN : ""); renderEmp(); }
+  catch(e){ $("#tEmp").innerHTML = `<tr><td class="msg err">Não foi possível carregar: ${esc(e.message)}</td></tr>`; }
+}
+function renderEmp(){
+  const so = $("#empFiltro").value === "abertos";
+  const rows = EMP.filter(r => !so || r.status !== "Devolvido").sort((a,b) => String(a.previsao).localeCompare(String(b.previsao)));
+  $("#tEmp").innerHTML = `<tr><th>Item</th><th>Tipo</th><th>Qtd.</th><th>Quem levou</th><th>Destino</th>${pinOk ? "<th>Contato</th>" : ""}<th>Saída</th><th>Devolução prevista</th><th>Situação</th><th>Observação</th>${pinOk ? "<th></th>" : ""}</tr>` +
+    (rows.map(r => {
+      const dev = r.status === "Devolvido";
+      const st = dev ? `<span class="pill ok">Devolvido ${fmtData(r.devolucao)}</span>` : (r.previsao && r.previsao < hoje() ? `<span class="pill bad">Atrasado</span>` : `<span class="pill warn">Emprestado</span>`);
+      return `<tr><td>${esc(r.item)}</td><td>${esc(r.tipo)}</td><td>${esc(r.quantidade)}</td><td>${esc(r.solicitante)}${r.registradoPor ? `<br><span class="muted">reg.: ${esc(r.registradoPor)}</span>` : ""}</td><td>${esc(r.destino)}</td>${pinOk ? `<td>${esc(r.contato)}</td>` : ""}<td>${fmtData(r.saida)}</td><td>${fmtData(r.previsao)}</td><td>${st}</td><td>${esc(r.obs)}</td>` +
+        (pinOk ? `<td style="white-space:nowrap">${dev ? "" : `<button class="btn sec" type="button" data-devol="${esc(r.id)}">Confirmar devolução</button> `}<button class="btn sec" type="button" data-edel="${esc(r.id)}">Excluir</button></td>` : "") + `</tr>`;
+    }).join("") || `<tr><td colspan="11" class="muted">Nenhum empréstimo.</td></tr>`);
+}
+$("#empFiltro").addEventListener("change", renderEmp);
+$("#fEmp").addEventListener("submit", async ev => {
+  ev.preventDefault(); const f = ev.target, b = $("button[type=submit]", f); b.disabled = true;
+  const dados = {...Object.fromEntries(new FormData(f)), status:"Emprestado"};
+  try { await store.send({action:"add", tipo:"emprestimos", dados}); msg(f, "Empréstimo registrado.", true);
+        ["item","quantidade","solicitante","destino","contato","previsao","obs","registradoPor"].forEach(k => f[k].value = ""); f.saida.value = hoje(); await carregarEmp(); }
+  catch(e){ msg(f, "Erro: " + e.message, false); }
+  b.disabled = false;
+});
+$("#tEmp").addEventListener("click", async ev => {
+  const dv = ev.target.closest("[data-devol]"), dl = ev.target.closest("[data-edel]");
+  if (dv){ const r = EMP.find(x => x.id === dv.dataset.devol);
+    try { await store.send({action:"update", tipo:"emprestimos", dados:{...r, status:"Devolvido", devolucao:hoje()}, pin:PIN}); await carregarEmp(); } catch(e){ alert("Erro: " + e.message); } }
+  if (dl){ const r = EMP.find(x => x.id === dl.dataset.edel);
+    if (!confirm(`Excluir o empréstimo de "${r.item}"?`)) return;
+    try { await store.send({action:"delete", tipo:"emprestimos", id:r.id, pin:PIN}); await carregarEmp(); } catch(e){ alert("Erro: " + e.message); } }
+});
 
 /* ===================== MAPA AMPLIADO ===================== */
 $("#mapaAbrir").addEventListener("click", () => $("#mapaDlg").showModal());
@@ -696,6 +1024,8 @@ $("#mapaDlg").addEventListener("click", ev => { if (ev.target === ev.currentTarg
 
 /* ===================== INÍCIO ===================== */
 preencherSelects(); renderIndice(); renderPops();
+montarPinRows(); $("#fEmp").saida.value = hoje();
+loaded.ics = true; carregarIcs();
 $("#icTrein").innerHTML = TREINAMENTOS.map(t => `<label class="chk"><input type="checkbox" name="trein" value="${esc(t)}">${esc(t)}</label>`).join("");
 abrir(decodeURIComponent(location.hash.slice(1)) || "sala");
 </script>
