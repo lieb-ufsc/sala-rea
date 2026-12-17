@@ -57,6 +57,9 @@ a{color:var(--acc)}
 .invbar label{flex:1;min-width:200px}
 td .btn{padding:6px 10px;min-height:36px;font-size:13px}
 details.add{margin-bottom:12px}
+details.ajuda{background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 14px;margin:0 0 14px}
+details.ajuda summary{cursor:pointer;font-weight:600;color:var(--acc);padding:8px 0}
+details.ajuda table{margin-bottom:10px}
 details.add summary{cursor:pointer;font-weight:600;color:var(--acc);padding:8px 0}
 button.zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 dialog#mapaDlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0d2b33}
@@ -256,6 +259,19 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
 <section id="estoques" role="tabpanel" hidden>
   <h2>Estoques</h2>
   <div data-pin></div>
+  <details class="ajuda">
+    <summary>Como ler as tabelas dos armários</summary>
+    <table>
+      <tr><th>Coluna</th><th>O que é</th></tr>
+      <tr><td><b>Item</b></td><td>Nome do material (ex.: Falcon 50 mL).</td></tr>
+      <tr><td><b>Especificação</b></td><td>Marca, tamanho ou modelo, para comprar igual (ex.: Corning, estéril).</td></tr>
+      <tr><td><b>Quantidade</b></td><td>Quanto tem no armário, com a unidade: cx (caixa), pct (pacote), un (unidade), rolo.</td></tr>
+      <tr><td><b>Prateleira / posição</b></td><td>Onde o item fica no armário (1ª a 6ª prateleira).</td></tr>
+      <tr><td><b>Situação</b></td><td>Preenchida pelo site. Mostra <span class="pill warn">Abaixo do mínimo</span> e o botão <b>Pedir compra</b> quando a quantidade chega ao estoque mínimo.</td></tr>
+      <tr><td><b>Observação</b></td><td>Qualquer nota sobre o item.</td></tr>
+    </table>
+    <p class="muted">O <b>estoque mínimo</b> aparece só no formulário de edição. Com mínimo 0, o aviso surge quando o item acaba; com mínimo 2, quando sobrarem 2. Ao pegar o último pacote de algo, avise o responsável ou use <b>Pedir compra</b>.</p>
+  </details>
   <h3>Armário 1 — Estoque 1</h3>
   <p class="muted">Ponteiras, Falcons, tubos e outros materiais de consumo.</p>
   <div data-inv="estoque1"></div>
@@ -286,6 +302,19 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
   <h2>Reagentes</h2>
   <p class="muted">Validade vencida aparece em vermelho; a vencer em até 60 dias, em laranja.</p>
   <div data-pin></div>
+  <details class="ajuda">
+    <summary>Como ler a tabela de reagentes</summary>
+    <table>
+      <tr><th>Coluna</th><th>O que é</th></tr>
+      <tr><td><b>Reagente</b></td><td>Nome do reagente.</td></tr>
+      <tr><td><b>Marca / pureza / CAS</b></td><td>Fabricante, grau (PA, P.S.) e número CAS.</td></tr>
+      <tr><td><b>Quantidade</b></td><td>Quantos frascos ou quanto há, com a unidade.</td></tr>
+      <tr><td><b>Lote</b> e <b>Validade</b></td><td>Copiados do rótulo do frasco.</td></tr>
+      <tr><td><b>Local de armazenamento</b></td><td>Onde o frasco fica.</td></tr>
+      <tr><td><b>Situação</b></td><td>Preenchida pelo site: <span class="pill bad">Vencido</span>, <span class="pill warn">Vence em X dias</span> (até 60 dias) ou <span class="pill warn">Abaixo do mínimo</span>.</td></tr>
+      <tr><td><b>Observação</b></td><td>Código do frasco (A1, B2…) e notas de risco ou cuidado.</td></tr>
+    </table>
+  </details>
   <div data-inv="reagente"></div>
 </section>
 
@@ -294,6 +323,17 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
   <h2>Vidrarias</h2>
   <p class="muted">Ao autoclavar ou usar uma vidraria, atualize a situação dela aqui. Qualquer pessoa pode marcar; o nome fica registrado.</p>
   <div data-pin></div>
+  <details class="ajuda">
+    <summary>Como ler a tabela de vidrarias</summary>
+    <table>
+      <tr><th>Coluna</th><th>O que é</th></tr>
+      <tr><td><b>Vidraria</b></td><td>Tipo (erlenmeyer, béquer, proveta, frasco…).</td></tr>
+      <tr><td><b>Capacidade / tipo</b></td><td>Volume e detalhes (ex.: 250 mL, com defletor).</td></tr>
+      <tr><td><b>Quantidade</b> e <b>Local</b></td><td>Quantas há e onde ficam.</td></tr>
+      <tr><td><b>Situação</b></td><td><span class="pill ok">Autoclavada</span> com a data e o usuário de quem autoclavou, ou <span class="pill na">Não autoclavada</span> com o usuário de quem usou.</td></tr>
+    </table>
+    <p class="muted">Ao autoclavar, toque em <b>Autoclavei</b>; ao usar (deixando de estar estéril), toque em <b>Usei / não estéril</b>. O site pede o seu usuário.</p>
+  </details>
   <div data-inv="vidraria"></div>
 </section>
 
