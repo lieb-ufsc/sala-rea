@@ -1,6 +1,6 @@
 # Site da Sala de Biorreatores (REA) — LIEB/UFSC
 
-O site tem onze abas: Início, Equipamentos, Geladeiras, Estoques (com a lista de compras), Reagentes, Vidrarias, Empréstimos, Protocolos, Registro de uso, Manutenção e Usuários.
+O site tem doze abas: Início, Equipamentos, Geladeiras, Estoques, Reagentes, Vidrarias, Compras, Empréstimos, Protocolos, Registro de uso, Manutenção e Usuários.
 Todos os registros ficam numa planilha Google. O site fica no GitHub Pages.
 
 Sem configurar a planilha, o site abre em **modo demonstração**: tudo funciona, mas os registros ficam só no navegador de quem usa. Nesse modo, a senha de edição (ICs e geladeiras) é `1234`. Com a planilha ligada, vale a senha definida em `ADMIN_PIN`.
@@ -73,6 +73,18 @@ O e-mail e o telefone dos ICs só saem da planilha quando a senha está certa.
 ```
 
 `cat:"equip"` aparece em "Uso dos equipamentos"; `cat:"boas"` em "Boas práticas".
+
+## E-mails da lista de compras
+
+1. No Apps Script, em **Configurações do projeto › Propriedades do script**, crie `EMAIL_COMPRAS` com o e-mail (ou vários, separados por vírgula) que deve receber os pedidos.
+2. Escolha a função `testarEmail` e clique em **Executar**. O Google pede uma autorização nova, para enviar e-mails; aceite. Chega um e-mail de teste.
+3. Faça **Implantar › Gerenciar implantações › Editar › Nova versão**.
+
+A partir daí, cada pedido novo gera um e-mail. Na aba Compras, com a senha, o botão **Enviar lista em aberto por e-mail** manda todos os pedidos ainda não recebidos, agrupados por categoria.
+
+Para receber a lista automaticamente toda semana: no Apps Script, abra **Acionadores** (ícone de relógio) › **Adicionar acionador** › função `enviarResumoCompras` › origem **Baseado no tempo** › **Semanal**, no dia e horário desejados.
+
+Uma conta Gmail comum pode mandar e-mails para até 100 destinatários por dia pelo Apps Script, o que sobra para este uso.
 
 ## Usuários
 
