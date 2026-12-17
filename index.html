@@ -179,6 +179,15 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
     <a class="btn" href="https://lieb-ufsc.github.io/descarte-lieb/" target="_blank" rel="noopener">Abrir o sistema de descarte</a>
   </div>
 
+  <div class="card descarte">
+    <div>
+      <h3 style="margin:0 0 4px">Agenda de equipamentos do LIEB</h3>
+      <p class="muted" style="margin:0">Reserve o reator, os biorreatores, os shakers e as autoclaves antes de usar.</p>
+    </div>
+    <a class="btn" id="agendaBtn" href="#" target="_blank" rel="noopener" hidden>Abrir a agenda</a>
+    <span class="pill warn" id="agendaBreve">Em breve</span>
+  </div>
+
   <h3>Mapa de risco</h3>
   <div class="card">
     <figure><button type="button" class="zoom" id="mapaAbrir" aria-label="Ampliar o mapa de risco"><img src="img/mapa-de-risco.jpg" alt="Mapa de risco da Sala de Reatores com a posição dos equipamentos e os círculos de risco"></button>
@@ -486,6 +495,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
 // Cole aqui a URL do App da Web do Google Apps Script (termina em /exec).
 // Vazio = modo demonstração (dados só no navegador).
 const API_URL = "https://script.google.com/macros/s/AKfycbzsZICOJgu0I9YyEQ4tM4qfxfE1ZFS6_AHZ6TXWoFOCOfnzgEWK2bOJYKua3K9Pl5g-/exec";
+// Link da agenda de equipamentos do LIEB (card do Início). Vazio = mostra "Em breve".
+const AGENDA_LIEB_URL = "";
 // Dias sem atualizar a lista de ICs antes de mostrar o aviso.
 const DIAS_ATUALIZAR_ICS = 90;
 // Campos que só aparecem com a senha do responsável.
@@ -1097,6 +1108,7 @@ $("#mapaDlg").addEventListener("click", ev => { if (ev.target === ev.currentTarg
 /* ===================== INÍCIO ===================== */
 preencherSelects(); renderIndice(); renderPops();
 montarPinRows(); $("#fEmp").saida.value = hoje();
+if (/^https:\/\//.test(AGENDA_LIEB_URL)){ $("#agendaBtn").href = AGENDA_LIEB_URL; $("#agendaBtn").hidden = false; $("#agendaBreve").hidden = true; }
 loaded.ics = true; carregarIcs();
 $("#icTrein").innerHTML = TREINAMENTOS.map(t => `<label class="chk"><input type="checkbox" name="trein" value="${esc(t)}">${esc(t)}</label>`).join("");
 abrir(decodeURIComponent(location.hash.slice(1)) || "sala");
