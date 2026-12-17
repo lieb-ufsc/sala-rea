@@ -220,7 +220,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
     <ol style="margin:0;padding-left:20px">
       <li>Não comer, beber, guardar alimentos ou usar cosméticos na sala.</li>
       <li>Manter cabelos presos e não usar adornos nas mãos.</li>
-      <li>Registrar o uso de reatores, shakers e autoclave na aba <a href="#uso">Registro de uso</a>.</li>
+      <li>Reservar reatores, shakers e as autoclaves da Sala de Esterilização na <a href="https://lieb-ufsc.github.io/agenda-lieb/" target="_blank" rel="noopener">agenda do LIEB</a> e registrar o uso na aba <a href="#uso">Registro de uso</a>.</li>
       <li>Identificar todo frasco com conteúdo, nome e data.</li>
       <li>Amostras e materiais contaminados só nas geladeiras sujas; reagentes e materiais limpos só nas geladeiras limpas.</li>
       <li>Descartar resíduos conforme o sistema de descarte do LIEB.</li>
@@ -245,7 +245,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
   <div id="eqIndice">
     <h2>Equipamentos</h2>
     <h3 style="margin-top:0">Com agendamento</h3>
-    <p class="muted">Reserve na agenda compartilhada antes de usar.</p>
+    <p class="muted">Reserve na <a href="https://lieb-ufsc.github.io/agenda-lieb/" target="_blank" rel="noopener">agenda do LIEB</a> antes de usar. Só reserva quem tem o treinamento do equipamento no cadastro.</p>
     <div id="eqAgendaveis" class="eqbtns"></div>
     <h3>Uso livre</h3>
     <p class="muted">Não precisa agendar. Registre o uso quando for o caso.</p>
@@ -455,6 +455,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
   <h2>Usuários da sala</h2>
   <p class="muted">Todas as pessoas com acesso à REA: ICs, pós-graduandos, técnicos, professores e visitantes. Cada pessoa tem um <b>usuário</b> único, que vale para tudo: registros do site, etiquetas na geladeira e nos reagentes, marcação de equipamentos e vidrarias. Assim não há confusão entre pessoas com o mesmo nome.</p>
   <p id="icAtual" class="muted"></p>
+  <p id="icCadastro" class="banner" hidden>Esta lista vem do cadastro único do LIEB e mostra quem tem acesso à REA. Para se cadastrar, pedir acesso, mudar treinamentos ou trocar o código pessoal, use a aba <a href="https://lieb-ufsc.github.io/agenda-lieb/#usuarios" target="_blank" rel="noopener">Usuários e salas da agenda do LIEB</a>.</p>
   <div class="row no-print">
     <label>Senha do responsável<input id="icPin" type="password" autocomplete="off"></label>
     <button class="btn sec" type="button" id="icEntrar">Entrar para editar</button>
@@ -498,12 +499,21 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
 const API_URL = "https://script.google.com/macros/s/AKfycbzsZICOJgu0I9YyEQ4tM4qfxfE1ZFS6_AHZ6TXWoFOCOfnzgEWK2bOJYKua3K9Pl5g-/exec";
 // Link da agenda de equipamentos do LIEB (card do Início). Vazio = mostra "Em breve".
 const AGENDA_LIEB_URL = "https://lieb-ufsc.github.io/agenda-lieb/";
+// Cadastro único de usuários do LIEB: URL /exec do Apps Script da agenda.
+// Preenchida, a aba Usuários mostra as pessoas com acesso à REA desse cadastro,
+// e cadastro e edição passam a ser feitos no site da agenda.
+// Vazia, volta a usar a aba ics desta planilha.
+const CADASTRO_API = "https://script.google.com/macros/s/AKfycby5toIjsDV08RaGhVdZhZ00musE7PisOF6DrphKNA4Yw2OYTJ5K2iurXGFs0lAkXZq_/exec";
+// Id da sala no cadastro único.
+const SALA_ID = "REA";
+// Equipamentos reservados na agenda do LIEB (mesmos ids da agenda).
+const AGENDAVEIS = ["BR1","BR3","BR4","SK5","SK6","AC1","AC2","AC3"];
 // Dias sem atualizar a lista de ICs antes de mostrar o aviso.
 const DIAS_ATUALIZAR_ICS = 90;
 // Campos que só aparecem com a senha do responsável.
 const PRIVADOS = {ics:["email","telefone","emergencia","tipoSanguineo"], emprestimos:["contato"]};
 // Treinamentos que podem ser marcados para cada IC.
-const TREINAMENTOS = ["Reator","Biorreator","Shakers","Autoclaves (sala de autoclaves)","Fluxo laminar","Centrífugas","Micropipetas","Balança analítica (sala ANA)","pHmetro","Microscópio","Destilador (sala de autoclaves)"];
+const TREINAMENTOS = ["Reator","Biorreator","Shakers","Autoclaves (Sala de Esterilização)","Fluxo laminar","Centrífugas","Micropipetas","Balança analítica (sala ANA)","pHmetro","Microscópio","Destilador (Sala de Esterilização)"];
 
 /* ===================== DADOS FIXOS ===================== */
 const EQUIP = [
@@ -511,10 +521,11 @@ const EQUIP = [
  {id:"BR3",nome:"Biorreator BR3",modelo:"New Brunswick BioFlo/CelliGen 115",local:"Parede do fundo",fin:"Fermentação microbiana ou cultivo de células animais em escala de bancada.",tec:"Tela sensível ao toque, bombas, controle de gases, pH/OD e espuma/nível; cubas de 1,3 a 14 L.",risco:"Químico e biológico elevados",cuid:"Mesmos cuidados do BR1; registrar o uso."},
  {id:"BR4",nome:"Biorreator BR4",modelo:"New Brunswick BioFlo/CelliGen 115",local:"Parede do fundo",fin:"Fermentação microbiana ou cultivo de células animais em escala de bancada.",tec:"Tela sensível ao toque, bombas, controle de gases, pH/OD e espuma/nível; cubas de 1,3 a 14 L.",risco:"Químico e biológico elevados",cuid:"Mesmos cuidados do BR1; registrar o uso."},
  {id:"SK5",nome:"Shaker SK5",modelo:"Tecnal TE-424",local:"Parede do fundo",fin:"Incubar frascos (erlenmeyers) com agitação orbital e temperatura controlada: pré-inóculos e ensaios em frasco.",tec:"10 a 60 °C (±0,1 °C); 30 a 250 rpm; agitação desliga ao abrir a porta; 750 W, 220 V.",risco:"Químico e mecânico médios",cuid:"Prender frascos nas garras; não abrir com a plataforma em movimento."},
- {id:"SK6",nome:"Shaker SK6",modelo:"Tecnal TE-424",local:"Parede do fundo",fin:"Incubar frascos (erlenmeyers) com agitação orbital e temperatura controlada: pré-inóculos e ensaios em frasco.",tec:"10 a 60 °C (±0,1 °C); 30 a 250 rpm; agitação desliga ao abrir a porta; 750 W, 220 V.",risco:"Químico e mecânico médios",cuid:"Prender frascos nas garras; não abrir com a plataforma em movimento."},
- {id:"AUT1",nome:"Autoclave 1",modelo:"Solid Steel SSAe 22 L",local:"Parede do fundo",fin:"Esterilizar meios, vidraria e resíduos biológicos com vapor sob pressão.",tec:"Câmara de 22 L; 220 V; 1.000 W.",risco:"Físico médio (calor e pressão)",cuid:"Abrir só com a pressão zerada; usar luva térmica; não autoclavar frascos fechados."},
- {id:"AUT2",nome:"Autoclave 2",modelo:"[MODELO]",local:"[LOCAL]",fin:"Esterilizar meios e materiais com vapor sob pressão.",tec:"[LIMPA OU SUJA]",risco:"Físico médio (calor e pressão)",cuid:"Abrir só com a pressão zerada; usar luva térmica; não autoclavar frascos fechados."},
- {id:"AUT3",nome:"Autoclave 3",modelo:"[MODELO]",local:"[LOCAL]",fin:"Esterilizar meios e materiais com vapor sob pressão.",tec:"[LIMPA OU SUJA]",risco:"Físico médio (calor e pressão)",cuid:"Abrir só com a pressão zerada; usar luva térmica; não autoclavar frascos fechados."},
+ {id:"SK6",nome:"Shaker SK6",modelo:"Tecnal TE-424 (novo)",local:"Parede do fundo",fin:"Incubar frascos (erlenmeyers) com agitação orbital e temperatura controlada: pré-inóculos e ensaios em frasco.",tec:"10 a 60 °C (±0,1 °C); 30 a 250 rpm; agitação desliga ao abrir a porta; 750 W, 220 V.",risco:"Químico e mecânico médios",cuid:"Prender frascos nas garras; não abrir com a plataforma em movimento."},
+ {id:"AUTB",nome:"Autoclave de bancada",modelo:"Solid Steel SSAe 22 L",local:"Parede do fundo",fin:"Esterilizar meios, vidraria e resíduos biológicos com vapor sob pressão.",tec:"Câmara de 22 L; 220 V; 1.000 W.",risco:"Físico médio (calor e pressão)",cuid:"Abrir só com a pressão zerada; usar luva térmica; não autoclavar frascos fechados."},
+ {id:"AC1",nome:"Autoclave limpa AC1",modelo:"[MODELO]",local:"Sala de Esterilização (EST)",fin:"Esterilizar meios, vidraria e materiais limpos com vapor sob pressão.",tec:"Autoclave limpa.",risco:"Físico médio (calor e pressão)",cuid:"Abrir só com a pressão zerada; usar luva térmica; não autoclavar frascos fechados."},
+ {id:"AC2",nome:"Autoclave suja AC2",modelo:"[MODELO]",local:"Sala de Esterilização (EST)",fin:"Descontaminar materiais e resíduos biológicos com vapor sob pressão.",tec:"Autoclave suja: materiais e resíduos contaminados.",risco:"Físico médio (calor e pressão)",cuid:"Abrir só com a pressão zerada; usar luva térmica; não autoclavar frascos fechados."},
+ {id:"AC3",nome:"Autoclave limpa pequena AC3",modelo:"[MODELO]",local:"Sala de Esterilização (EST)",fin:"Esterilizar meios e materiais limpos com vapor sob pressão.",tec:"Autoclave limpa, pequena.",risco:"Físico médio (calor e pressão)",cuid:"Abrir só com a pressão zerada; usar luva térmica; não autoclavar frascos fechados."},
  {id:"FLX",nome:"Fluxo laminar",modelo:"VECO CFLV09",local:"Parede direita",fin:"Manipular culturas em ambiente estéril: inocular, repicar, preparar amostras.",tec:"",risco:"Químico, biológico e ergonômico médios",cuid:"Ligar 15 min antes; limpar com álcool 70% antes e depois; não usar a lâmpada UV com pessoas na sala."},
  {id:"CFP",nome:"Ultracentrífuga",modelo:"Beckman Coulter Optima L-90",local:"Parede inferior",fin:"Centrifugar amostras em alta velocidade, com vácuo e temperatura controlada, para separar células e sobrenadante.",tec:"Rotor de 250 mL: 1.000 a 18.000 rpm (passos de 100 rpm). Temperatura de 0 a 40 °C (padrão 25 °C). Tempo até 99 h 59 min. Trabalha sob vácuo (abaixo de 20 µm Hg). Leva cerca de 10 min para atingir ~15.000 rpm e tempo semelhante para parar.",risco:"Mecânico elevado",cuid:"Pesar e balancear as amostras; conferir se o rotor suporta a velocidade programada; não sair de perto até atingir a velocidade; apertar STOP diante de ruído ou vibração; abrir só após a parada total e a equalização do vácuo; limpar e secar a câmara ao terminar."},
  {id:"CFB",nome:"Centrífuga de bancada",modelo:"Hsiangtai MCD-2000",local:"Bancada central",fin:"Centrifugar microtubos (tipo Eppendorf) para separar células e sobrenadante.",tec:"220 V.",risco:"Físico, químico e mecânico médios",cuid:"Balancear tubos; não abrir antes da parada total."},
@@ -537,12 +548,9 @@ const EQUIP = [
  {id:"GAS",nome:"Cilindros de gás (3)",modelo:"[GASES]",local:"Parede esquerda, canto",fin:"Fornecer gases aos biorreatores.",tec:"",risco:"Físico, químico e mecânico elevados",cuid:"Manter acorrentados; fechar a válvula após o uso."}
 ];
 
-// Equipamentos que precisam de agendamento. Cole o link da agenda de cada um.
-const AGENDA = {
-  BR1:"", BR3:"", BR4:"", SK5:"", SK6:"", AUT1:"", AUT2:"", AUT3:""
-};
+// (Os equipamentos com agendamento estão em AGENDAVEIS, acima.)
 // Fotos em img/eq/<arquivo>. Equipamento sem foto mostra "Foto em breve".
-const FOTOS = {GAS:"GAS.jpg",BR1:"BR1.jpg",BR3:"BR3.jpg",BR4:"BR3.jpg",MPP:"MPP.jpg",ESP:"ESP.jpg",CFB:"CFB.jpg",AGT:"AGT.jpg",AUT1:"AUT1.jpg",SK5:"SK5.jpg",SK6:"SK6.jpg",BAR:"BAR.jpg",CFP:"CFP.jpg",EST:"EST.jpg",MIC:"MIC.jpg",BAL:"BAL.jpg",PH:"PH.jpg",BOM:"BOM.jpg",CP1:"CP1.jpg",CP2:"CP2.jpg",MCS:"MCS.jpg"};
+const FOTOS = {GAS:"GAS.jpg",BR1:"BR1.jpg",BR3:"BR3.jpg",BR4:"BR3.jpg",MPP:"MPP.jpg",ESP:"ESP.jpg",CFB:"CFB.jpg",AGT:"AGT.jpg",AUTB:"AUT1.jpg",SK5:"SK5.jpg",SK6:"SK6.jpg",BAR:"BAR.jpg",CFP:"CFP.jpg",EST:"EST.jpg",MIC:"MIC.jpg",BAL:"BAL.jpg",PH:"PH.jpg",BOM:"BOM.jpg",CP1:"CP1.jpg",CP2:"CP2.jpg",MCS:"MCS.jpg"};
 
 // Geladeiras e freezers: nome, tipo e compartimentos. Ajuste os compartimentos ao que existe de fato.
 const GELADEIRAS = [
@@ -571,7 +579,8 @@ const POPS = [
 const $ = (s, r=document) => r.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nomeEq = id => (EQUIP.find(e => e.id === id) || {nome:id}).nome;
-const hoje = () => new Date().toISOString().slice(0,10);
+// Data local (toISOString usa UTC e, depois das 21h, já dava o dia seguinte).
+const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 function fmtData(s){ if(!s) return ""; const d = String(s).slice(0,10).split("-"); return d.length===3 ? `${d[2]}/${d[1]}/${d[0]}` : esc(s); }
 function linkSeguro(t){ const s = String(t||""); return /^https:\/\//i.test(s) ? `<a href="${esc(s)}" target="_blank" rel="noopener">abrir</a>` : esc(s); }
 function msg(form, texto, ok){ const m = $(".msg", form); m.textContent = texto; m.className = "msg " + (ok ? "ok" : "err"); }
@@ -622,8 +631,8 @@ window.addEventListener("hashchange", () => abrir(decodeURIComponent(location.ha
 const LINK_GEL = {GSJ:"GS1", FSJ:"FS1", GLC:"GL1", GLE:"GL2"};
 function renderIndice(){
   const btn = e => `<a href="#equipamentos/${encodeURIComponent(e.id)}">${esc(e.nome)}<span>${esc(e.modelo)}</span></a>`;
-  $("#eqAgendaveis").innerHTML = EQUIP.filter(e => e.id in AGENDA).map(btn).join("");
-  $("#eqLivres").innerHTML = EQUIP.filter(e => !(e.id in AGENDA)).map(btn).join("");
+  $("#eqAgendaveis").innerHTML = EQUIP.filter(e => AGENDAVEIS.includes(e.id)).map(btn).join("");
+  $("#eqLivres").innerHTML = EQUIP.filter(e => !AGENDAVEIS.includes(e.id)).map(btn).join("");
 }
 function mostrarEquip(id){
   const e = EQUIP.find(x => x.id === id);
@@ -631,9 +640,7 @@ function mostrarEquip(id){
   if (!e) return;
   const foto = FOTOS[e.id] ? `<img src="img/eq/${encodeURI(FOTOS[e.id])}" alt="Foto: ${esc(e.nome)}">` : `<div class="semfoto">Foto em breve</div>`;
   let agenda;
-  if (e.id in AGENDA) agenda = AGENDA[e.id] && /^https:\/\//.test(AGENDA[e.id])
-      ? `<a class="btn" href="${esc(AGENDA[e.id])}" target="_blank" rel="noopener">Agendar na agenda compartilhada</a>`
-      : `<span class="pill warn">Precisa de agendamento · link em breve</span>`;
+  if (AGENDAVEIS.includes(e.id)) agenda = `<a class="btn" href="https://lieb-ufsc.github.io/agenda-lieb/#agenda/${encodeURIComponent(e.id)}" target="_blank" rel="noopener">Agendar</a> <span class="muted">Precisa de reserva e do treinamento no cadastro.</span>`;
   else agenda = `<span class="pill ok">Uso livre · não precisa agendar</span>`;
   $("#eqPagina").innerHTML = `
     <p class="no-print"><a href="#equipamentos">← Todos os equipamentos</a></p>
@@ -795,7 +802,14 @@ $("#gelLista").addEventListener("click", async ev => {
 let ICS = [], pinOk = false, PIN = "";
 async function carregarIcs(){
   $("#tIcs").innerHTML = `<tr><td class="muted">Carregando…</td></tr>`;
-  try { ICS = await store.list("ics", pinOk ? PIN : ""); renderIcs(); }
+  try {
+    if (CADASTRO_API){
+      const r = await fetch(`${CADASTRO_API}?action=usuarios&pin=${encodeURIComponent(pinOk ? PIN : "")}`);
+      const j = await r.json(); if (!j.ok) throw new Error(j.erro || "Erro ao ler o cadastro");
+      ICS = j.usuarios.filter(u => String(u.salas || "").split(/[;,]/).map(x => x.trim()).includes(SALA_ID));
+    } else ICS = await store.list("ics", pinOk ? PIN : "");
+    renderIcs();
+  }
   catch(e){ $("#tIcs").innerHTML = `<tr><td class="msg err">Não foi possível carregar: ${esc(e.message)}</td></tr>`; }
 }
 function renderIcs(){
@@ -807,13 +821,15 @@ function renderIcs(){
     p.innerHTML = `Lista atualizada em ${fmtData(ultima)}.` + (dias > DIAS_ATUALIZAR_ICS ? ` <span class="pill warn">Atualização pendente (${dias} dias)</span>` : "");
   } else p.textContent = "Nenhum usuário cadastrado ainda.";
   const lista = ICS.slice().sort((a,b) => (ativo(b) - ativo(a)) || String(a.nome).localeCompare(String(b.nome), "pt-BR"));
+  const editaAqui = pinOk && !CADASTRO_API;
+  $("#icCadastro").hidden = !CADASTRO_API;
   const contato = pinOk ? `<th>Contato</th>` : "";
-  $("#tIcs").innerHTML = `<tr><th>Usuário</th><th>Nome</th><th>Vínculo</th><th>Orientador / responsável</th><th>Projeto</th>${contato}<th>Período</th><th>Treinamentos</th>${pinOk ? "<th>Emergência</th><th></th>" : ""}</tr>` +
+  $("#tIcs").innerHTML = `<tr><th>Usuário</th><th>Nome</th><th>Vínculo / curso</th><th>Orientador / responsável</th><th>Projeto</th>${contato}<th>Período</th><th>Treinamentos</th>${pinOk ? "<th>Emergência</th>" : ""}${editaAqui ? "<th></th>" : ""}</tr>` +
     (lista.map(r => {
-      return `<tr><td><b>${esc(r.usuario) || '<span class="pill warn">sem usuário</span>'}</b></td><td>${esc(r.nome)}${ativo(r) ? "" : ` <span class="pill na">Sem acesso</span>`}</td><td>${esc(r.vinculo)}</td><td>${esc(r.orientador)}</td><td>${esc(r.projeto)}</td>` +
+      return `<tr><td><b>${esc(r.usuario) || '<span class="pill warn">sem usuário</span>'}</b></td><td>${esc(r.nome)}${ativo(r) ? "" : ` <span class="pill na">Sem acesso</span>`}</td><td>${esc(r.vinculo)}${r.curso ? `<br><span class="muted">${esc(r.curso)}</span>` : ""}</td><td>${esc(r.orientador)}</td><td>${esc(r.projeto)}</td>` +
         (pinOk ? `<td>${esc(r.email)}${r.telefone ? "<br>"+esc(r.telefone) : ""}</td>` : "") +
-        `<td>${fmtData(r.inicio)}${r.fim ? " a "+fmtData(r.fim) : ""}</td><td>${esc(r.treinamentos)}</td>` + (pinOk ? `<td>${esc(r.emergencia)}${r.tipoSanguineo ? `<br><span class="muted">Tipo sanguíneo: ${esc(r.tipoSanguineo)}</span>` : ""}</td>` : "") +
-        (pinOk ? `<td style="white-space:nowrap"><button class="btn sec" type="button" data-edit="${esc(r.id)}">Editar</button> <button class="btn sec" type="button" data-del="${esc(r.id)}">Excluir</button></td>` : "") + `</tr>`;
+        `<td>${fmtData(r.inicio)}${r.fim ? " a "+fmtData(r.fim) : ""}</td><td>${esc(r.treinamentos)}</td>` + (pinOk ? `<td>${esc(r.emergencia)}${r.tipoSanguineo ? `<br><span class="muted">Tipo sanguíneo: ${esc(r.tipoSanguineo)}</span>` : ""}${r.nascimento ? `<br><span class="muted">Nascimento: ${fmtData(r.nascimento)}</span>` : ""}</td>` : "") +
+        (editaAqui ? `<td style="white-space:nowrap"><button class="btn sec" type="button" data-edit="${esc(r.id)}">Editar</button> <button class="btn sec" type="button" data-del="${esc(r.id)}">Excluir</button></td>` : "") + `</tr>`;
     }).join("") || `<tr><td colspan="10" class="muted">Nenhum usuário cadastrado.</td></tr>`);
   $("#dlUsuarios").innerHTML = ICS.filter(r => r.usuario && ativo(r)).map(r => `<option value="${esc(r.usuario)}">${esc(r.nome)}</option>`).join("");
 }
@@ -887,7 +903,7 @@ document.querySelectorAll("[data-reload]").forEach(b => b.addEventListener("clic
 /* ===================== SENHA DO RESPONSÁVEL (compartilhada) ===================== */
 function liberar(pin){
   pinOk = true; PIN = pin; gelPinOk = true; gelPin = pin;
-  $("#icEdit").hidden = false;
+  $("#icEdit").hidden = !!CADASTRO_API;
   document.querySelectorAll("[data-pin]").forEach(d => d.innerHTML = `<p class="msg ok no-print">Edição liberada para o responsável.</p>`);
   if (loaded.ics) carregarIcs();
   if (loaded.geladeiras) renderGel();
