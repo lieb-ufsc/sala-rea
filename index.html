@@ -306,13 +306,14 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
     <summary>Como ler a tabela de reagentes</summary>
     <table>
       <tr><th>Coluna</th><th>O que é</th></tr>
+      <tr><td><b>Código</b></td><td>Código do frasco (A1, B2…), o mesmo da etiqueta. A tabela é ordenada por ele.</td></tr>
       <tr><td><b>Reagente</b></td><td>Nome do reagente.</td></tr>
       <tr><td><b>Marca / pureza / CAS</b></td><td>Fabricante, grau (PA, P.S.) e número CAS.</td></tr>
       <tr><td><b>Quantidade</b></td><td>Quantos frascos ou quanto há, com a unidade.</td></tr>
       <tr><td><b>Lote</b> e <b>Validade</b></td><td>Copiados do rótulo do frasco.</td></tr>
       <tr><td><b>Local de armazenamento</b></td><td>Onde o frasco fica.</td></tr>
       <tr><td><b>Situação</b></td><td>Preenchida pelo site: <span class="pill bad">Vencido</span>, <span class="pill warn">Vence em X dias</span> (até 60 dias) ou <span class="pill warn">Abaixo do mínimo</span>.</td></tr>
-      <tr><td><b>Observação</b></td><td>Código do frasco (A1, B2…) e notas de risco ou cuidado.</td></tr>
+      <tr><td><b>Observação</b></td><td>Campo livre: riscos, cuidados, frasco aberto, etc.</td></tr>
     </table>
   </details>
   <div data-inv="reagente"></div>
@@ -457,7 +458,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:60
         <label>Início<input type="date" name="inicio"></label>
         <label>Fim<input type="date" name="fim"></label>
         <fieldset class="full trein"><legend>Treinamentos feitos</legend><div id="icTrein"></div></fieldset>
-        <label class="full">Artigo do mês (título ou link)<input name="artigo"></label>
+        <label>Contato de emergência (nome e telefone)<input name="emergencia" placeholder="Ex.: Maria (mãe) — 48 99999-0000"></label>
+        <label>Tipo sanguíneo<select name="tipoSanguineo"><option value="">Não informado</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option><option>O+</option><option>O−</option></select></label>
         <div class="full row" style="margin:0"><button class="btn" type="submit">Salvar usuário</button><button class="btn sec" type="reset">Limpar</button><div class="msg" aria-live="polite"></div></div>
       </form>
     </div>
@@ -478,7 +480,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzsZICOJgu0I9YyEQ4tM4qf
 // Dias sem atualizar a lista de ICs antes de mostrar o aviso.
 const DIAS_ATUALIZAR_ICS = 90;
 // Campos que só aparecem com a senha do responsável.
-const PRIVADOS = {ics:["email","telefone"], emprestimos:["contato"]};
+const PRIVADOS = {ics:["email","telefone","emergencia","tipoSanguineo"], emprestimos:["contato"]};
 // Treinamentos que podem ser marcados para cada IC.
 const TREINAMENTOS = ["Reator","Biorreator","Shakers","Autoclaves (sala de autoclaves)","Fluxo laminar","Centrífugas","Micropipetas","Balança analítica (sala ANA)","pHmetro","Microscópio","Destilador (sala de autoclaves)"];
 
@@ -783,11 +785,11 @@ function renderIcs(){
   } else p.textContent = "Nenhum usuário cadastrado ainda.";
   const lista = ICS.slice().sort((a,b) => (ativo(b) - ativo(a)) || String(a.nome).localeCompare(String(b.nome), "pt-BR"));
   const contato = pinOk ? `<th>Contato</th>` : "";
-  $("#tIcs").innerHTML = `<tr><th>Usuário</th><th>Nome</th><th>Vínculo</th><th>Orientador / responsável</th><th>Projeto</th>${contato}<th>Período</th><th>Treinamentos</th><th>Artigo do mês</th>${pinOk ? "<th></th>" : ""}</tr>` +
+  $("#tIcs").innerHTML = `<tr><th>Usuário</th><th>Nome</th><th>Vínculo</th><th>Orientador / responsável</th><th>Projeto</th>${contato}<th>Período</th><th>Treinamentos</th>${pinOk ? "<th>Emergência</th><th></th>" : ""}</tr>` +
     (lista.map(r => {
       return `<tr><td><b>${esc(r.usuario) || '<span class="pill warn">sem usuário</span>'}</b></td><td>${esc(r.nome)}${ativo(r) ? "" : ` <span class="pill na">Sem acesso</span>`}</td><td>${esc(r.vinculo)}</td><td>${esc(r.orientador)}</td><td>${esc(r.projeto)}</td>` +
         (pinOk ? `<td>${esc(r.email)}${r.telefone ? "<br>"+esc(r.telefone) : ""}</td>` : "") +
-        `<td>${fmtData(r.inicio)}${r.fim ? " a "+fmtData(r.fim) : ""}</td><td>${esc(r.treinamentos)}</td><td>${linkSeguro(r.artigo)}</td>` +
+        `<td>${fmtData(r.inicio)}${r.fim ? " a "+fmtData(r.fim) : ""}</td><td>${esc(r.treinamentos)}</td>` + (pinOk ? `<td>${esc(r.emergencia)}${r.tipoSanguineo ? `<br><span class="muted">Tipo sanguíneo: ${esc(r.tipoSanguineo)}</span>` : ""}</td>` : "") +
         (pinOk ? `<td style="white-space:nowrap"><button class="btn sec" type="button" data-edit="${esc(r.id)}">Editar</button> <button class="btn sec" type="button" data-del="${esc(r.id)}">Excluir</button></td>` : "") + `</tr>`;
     }).join("") || `<tr><td colspan="10" class="muted">Nenhum usuário cadastrado.</td></tr>`);
   $("#dlUsuarios").innerHTML = ICS.filter(r => r.usuario && ativo(r)).map(r => `<option value="${esc(r.usuario)}">${esc(r.nome)}</option>`).join("");
@@ -803,7 +805,7 @@ $("#icEntrar").addEventListener("click", async () => {
 $("#tIcs").addEventListener("click", async ev => {
   const ed = ev.target.closest("[data-edit]"), del = ev.target.closest("[data-del]");
   if (ed){ const r = ICS.find(x => x.id === ed.dataset.edit); const f = $("#fIc");
-    ["id","nome","usuario","vinculo","orientador","projeto","email","telefone","inicio","fim","artigo"].forEach(k => f[k].value = r[k] ? String(r[k]).slice(0, k==="inicio"||k==="fim" ? 10 : undefined) : "");
+    ["id","nome","usuario","vinculo","orientador","projeto","email","telefone","emergencia","tipoSanguineo","inicio","fim"].forEach(k => f[k].value = r[k] ? String(r[k]).slice(0, k==="inicio"||k==="fim" ? 10 : undefined) : "");
     const feitos = String(r.treinamentos || "").split(";").map(t => t.trim());
     f.querySelectorAll('input[name="trein"]').forEach(c => c.checked = feitos.includes(c.value));
     if (!f.vinculo.value) f.vinculo.value = "IC";
@@ -888,7 +890,7 @@ document.addEventListener("click", async ev => {
 const CATS = {
   estoque1: {nome:"Armário 1", campos:[["nome","Item",1],["especificacao","Especificação (marca, tamanho)"],["quantidade","Quantidade",1],["unidade","Unidade (cx, pct, un)"],["minimo","Estoque mínimo"],["local","Prateleira / posição"],["obs","Observação"]]},
   estoque2: {nome:"Armário 2", campos:[["nome","Item",1],["especificacao","Especificação (marca, tamanho)"],["quantidade","Quantidade",1],["unidade","Unidade (cx, pct, un)"],["minimo","Estoque mínimo"],["local","Prateleira / posição"],["obs","Observação"]]},
-  reagente: {nome:"Reagente", campos:[["nome","Reagente",1],["especificacao","Marca / pureza / CAS"],["quantidade","Quantidade",1],["unidade","Unidade (g, mL, kg, L)"],["minimo","Estoque mínimo"],["lote","Lote"],["validade","Validade","date"],["local","Local de armazenamento"],["obs","Observação (riscos, cuidados)"]]},
+  reagente: {nome:"Reagente", campos:[["codigo","Código"],["nome","Reagente",1],["especificacao","Marca / pureza / CAS"],["quantidade","Quantidade",1],["unidade","Unidade (g, mL, kg, L)"],["minimo","Estoque mínimo"],["lote","Lote"],["validade","Validade","date"],["local","Local de armazenamento"],["obs","Observação (riscos, cuidados)"]]},
   vidraria: {nome:"Vidraria", campos:[["nome","Vidraria",1],["especificacao","Capacidade / tipo"],["quantidade","Quantidade",1],["local","Local"],["obs","Observação"]]}
 };
 let ITENS = [], ITENS_OK = false, itensCarregando = null;
@@ -920,8 +922,10 @@ function renderInv(box){
   const diasVal = r => r.validade ? (new Date(r.validade) - new Date(hoje())) / 864e5 : null;
   const doCat = ITENS.filter(r => r.categoria === cat);
   const passa = r => !filtro || (filtro === "vencido" ? diasVal(r) !== null && diasVal(r) < 0 : filtro === "60" ? diasVal(r) !== null && diasVal(r) >= 0 && diasVal(r) <= 60 : !r.validade);
-  const rows = doCat.filter(r => (!q || [r.nome,r.especificacao,r.local,r.obs].join(" ").toLowerCase().includes(q)) && passa(r))
-                    .sort((a,b) => String(a.nome).localeCompare(String(b.nome), "pt-BR"));
+  const rows = doCat.filter(r => (!q || [r.codigo,r.nome,r.especificacao,r.local,r.obs].join(" ").toLowerCase().includes(q)) && passa(r))
+                    .sort((a,b) => cat === "reagente" && (a.codigo || b.codigo)
+                      ? (!a.codigo - !b.codigo) || String(a.codigo).localeCompare(String(b.codigo), "pt-BR", {numeric:true}) || String(a.nome).localeCompare(String(b.nome), "pt-BR")
+                      : String(a.nome).localeCompare(String(b.nome), "pt-BR"));
   const cols = cfg.campos.filter(([k]) => k !== "obs" && k !== "unidade" && k !== "minimo");
   let head = cols.map(([,l]) => `<th>${esc(l.replace(/ \(.*\)/, ""))}</th>`).join("");
   head += `<th>Situação</th>`;

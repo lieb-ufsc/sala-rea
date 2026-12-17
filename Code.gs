@@ -17,16 +17,16 @@
 const COLUNAS = {
   uso: ["id","criadoEm","equipamento","data","inicio","fim","usuario","orientador","experimento","observacoes"],
   manutencao: ["id","criadoEm","equipamento","data","tipo","status","responsavel","empresa","proxima","custo","descricao"],
-  ics: ["id","criadoEm","atualizadoEm","nome","orientador","projeto","email","telefone","inicio","fim","treinamentos","artigo","usuario","vinculo"],
+  ics: ["id","criadoEm","atualizadoEm","nome","orientador","projeto","email","telefone","inicio","fim","treinamentos","artigo","usuario","vinculo","emergencia","tipoSanguineo"],
   gavetas: ["id","criadoEm","atualizadoEm","geladeira","compartimento","conteudo"],
-  itens: ["id","criadoEm","atualizadoEm","categoria","nome","especificacao","quantidade","unidade","minimo","local","lote","validade","status","dataAutoclave","autoclavadoPor","obs"],
+  itens: ["id","criadoEm","atualizadoEm","categoria","nome","especificacao","quantidade","unidade","minimo","local","lote","validade","status","dataAutoclave","autoclavadoPor","obs","codigo"],
   compras: ["id","criadoEm","atualizadoEm","item","quantidade","categoria","solicitante","obs","status"],
   emprestimos: ["id","criadoEm","atualizadoEm","item","tipo","quantidade","solicitante","destino","contato","saida","previsao","devolucao","status","obs","registradoPor"]
 };
 // Abas em que qualquer pessoa com o link pode ADICIONAR. Todo o resto exige a senha.
 const ADICAO_LIVRE = ["uso","manutencao","compras","emprestimos"];
 // Campos que só saem da planilha com a senha certa.
-const PRIVADOS = { ics: ["email","telefone"], emprestimos: ["contato"] };
+const PRIVADOS = { ics: ["email","telefone","emergencia","tipoSanguineo"], emprestimos: ["contato"] };
 
 /** Rode uma vez pelo editor: cria as abas com os cabeçalhos. */
 function criarAbas() {
@@ -37,6 +37,24 @@ function criarAbas() {
     sh.getRange(1, 1, 1, COLUNAS[nome].length).setValues([COLUNAS[nome]]).setFontWeight("bold");
     sh.setFrozenRows(1);
   });
+}
+
+/**
+ * Rode uma vez pelo editor, depois de criarAbas: passa o "Código A1" que estava
+ * em Observação dos reagentes para a coluna codigo e limpa a Observação.
+ */
+function moverCodigos() {
+  const sh = aba("itens"), cols = COLUNAS.itens, n = sh.getLastRow();
+  if (n < 2) return;
+  const rg = sh.getRange(2, 1, n - 1, cols.length), vals = rg.getValues();
+  const iCat = cols.indexOf("categoria"), iObs = cols.indexOf("obs"), iCod = cols.indexOf("codigo");
+  let k = 0;
+  vals.forEach(r => {
+    const m = String(r[iObs]).match(/^C[óo]digo\s+(\S+)$/i);
+    if (r[iCat] === "reagente" && m && !r[iCod]) { r[iCod] = m[1]; r[iObs] = ""; k++; }
+  });
+  rg.setValues(vals);
+  Logger.log(k + " códigos movidos");
 }
 
 function doGet(e) {
